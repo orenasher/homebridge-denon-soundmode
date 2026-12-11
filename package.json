@@ -1,6 +1,6 @@
 {
   "name": "@orenasher/homebridge-denon-soundmode",
-  "version": "1.4.11",
+  "version": "1.4.12",
   "description": "Denon AVR sound modes as HomeKit switches with status feedback over Telnet. Tested only on Denon AVR-X2400H.",
   "main": "index.js",
   "license": "MIT",
@@ -14,7 +14,8 @@
   "files": [
     "index.js",
     "config.schema.json",
-    "README.md"
+    "README.md",
+    "homebridge-ui"
   ],
   "engines": {
     "node": "^18.20.4 || ^20.15.1 || ^22 || ^24 || ^26",
@@ -33,5 +34,8 @@
   ],
   "bugs": {
     "url": "https://github.com/orenasher/homebridge-denon-soundmode/issues"
+  },
+  "dependencies": {
+    "@homebridge/plugin-ui-utils": "^2.0.0"
   }
 }
