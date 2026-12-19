@@ -131,9 +131,6 @@
         "type": "boolean",
         "default": true
       }
-    },
-    "required": [
-      "host"
-    ]
+    }
   }
 }

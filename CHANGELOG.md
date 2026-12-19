@@ -1,5 +1,10 @@
 # Changelog · מה חדש
 
+## 1.6.1
+
+- 🛠️ **"Receiver IP" is now really optional** – in 1.6.0 the settings screen still marked the IP as required, so it could not be left empty for auto-discovery. Now you can leave it empty and the plugin finds the receiver itself. Nothing changes if you already have an IP set.
+- 🛠️ **"Receiver IP" הוא עכשיו באמת אופציונלי** – ב-1.6.0 מסך ההגדרות עדיין סימן את ה-IP כשדה חובה, ולכן אי אפשר היה להשאיר אותו ריק לחיפוש אוטומטי. עכשיו אפשר להשאיר אותו ריק והפלאגין ימצא את המקלט לבד. אם כבר הגדרת IP, שום דבר לא משתנה.
+
 ## 1.6.0
 
 - 🔍 **The plugin finds things by itself** – leave "Receiver IP" empty and the plugin searches your network for a Denon receiver. It also scans the receiver for its inputs and adds the new ones (Phono, Bluetooth, USB and so on) to the end of the input list, and it reads your **HEOS favorite stations** into a new "Denon Stations" tile with one button per station (it wakes the receiver if needed). Whatever can't be scanned stays manual, as before. Your existing switches, names and automations are not touched – the scan only adds.
