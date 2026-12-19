@@ -1,5 +1,10 @@
 # Changelog · מה חדש
 
+## 1.7.0
+
+- 🎛️ **Ready-made sound mode groups** – if you haven't set up any groups, the plugin now adds four ready-made ones by itself: **DENON MOVIE, DENON MUSIC, DENON GAME and DENON PURE**, with the modes confirmed to work on the AVR-X2400H. The receiver can't list the modes it supports, so these are built-in templates. If you already have groups, nothing changes. Turn off with `"useTemplates": false`.
+- 🎛️ **קבוצות צליל מוכנות** – אם לא הגדרת קבוצות, הפלאגין מוסיף לבד ארבע קבוצות מוכנות: **DENON MOVIE, DENON MUSIC, DENON GAME ו-DENON PURE**, עם מצבי הצליל שאושרו כעובדים ב-AVR-X2400H. המקלט לא יודע למסור רשימה של המצבים שהוא תומך בהם, ולכן אלה תבניות מובנות. אם כבר הגדרת קבוצות, שום דבר לא משתנה. לכיבוי: `"useTemplates": false`.
+
 ## 1.6.1
 
 - 🛠️ **"Receiver IP" is now really optional** – in 1.6.0 the settings screen still marked the IP as required, so it could not be left empty for auto-discovery. Now you can leave it empty and the plugin finds the receiver itself. Nothing changes if you already have an IP set.

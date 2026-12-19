@@ -129,6 +129,35 @@ async function fetchStations(host) {
   return (r.payload || []).filter((x) => x && x.name).map((x, i) => ({ name: x.name, preset: i + 1 }));
 }
 
+// Ready-made sound mode groups, used only when no groups are configured.
+// Only modes confirmed to work on the AVR-X2400H.
+const TEMPLATE_GROUPS = [
+  { name: 'DENON MOVIE', allZoneStereo: true, modes: [
+    { name: 'Dolby Surround', command: 'DOLBY DIGITAL', match: '^DOLBY' },
+    { name: 'DTS Surround', command: 'DTS SURROUND', match: '^DTS' },
+    { name: 'DTS Virtual:X', match: '^VIRTUAL:X$' },
+    { name: 'Multi Ch Stereo', command: 'MCH STEREO' },
+    { name: 'Stereo', command: 'STEREO' },
+  ] },
+  { name: 'DENON MUSIC', allZoneStereo: true, modes: [
+    { name: 'Stereo', command: 'STEREO' },
+    { name: 'Multi Ch Stereo', command: 'MCH STEREO' },
+    { name: 'Rock Arena', command: 'ROCK ARENA' },
+    { name: 'Virtual', command: 'VIRTUAL' },
+  ] },
+  { name: 'DENON GAME', modes: [
+    { name: 'Video Game', command: 'VIDEO GAME' },
+    { name: 'Stereo', command: 'STEREO' },
+    { name: 'Dolby Surround', command: 'DOLBY DIGITAL', match: '^DOLBY' },
+    { name: 'DTS Surround', command: 'DTS SURROUND', match: '^DTS' },
+  ] },
+  { name: 'DENON PURE', modes: [
+    { name: 'Direct', command: 'DIRECT' },
+    { name: 'Pure Direct', command: 'PURE DIRECT' },
+    { name: 'Auto', command: 'AUTO', stateless: true },
+  ] },
+];
+
 module.exports = (api) => {
   api.registerPlatform(PLUGIN, PLATFORM, DenonSoundMode);
 };
@@ -706,7 +735,12 @@ class DenonSoundMode {
     const keep = new Set();
     const toRegister = [];
 
-    this.groups = (config.groups || []).map((g) => new ModeGroup(this, g));
+    let groupCfgs = config.groups || [];
+    if (!groupCfgs.length && config.useTemplates !== false) {
+      groupCfgs = TEMPLATE_GROUPS;
+      this.log.info('No sound mode groups configured - adding the ready-made groups: ' + groupCfgs.map((g) => g.name).join(', '));
+    }
+    this.groups = groupCfgs.map((g) => new ModeGroup(this, g));
     this.volumeAccessory = (config.volume && config.volume.enabled) ? new VolumeAccessory(this, config.volume) : null;
     this.televisionAccessory = (config.amp && config.amp.enabled) ? new TelevisionAccessory(this, config.amp) : null;
     this.inputSwitchGroup = (config.amp && config.amp.enabled) ? new InputSwitchGroup(this, config.amp) : null;

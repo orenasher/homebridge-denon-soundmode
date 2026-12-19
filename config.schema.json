@@ -130,6 +130,11 @@
         "title": "Auto-scan HEOS favorite stations",
         "type": "boolean",
         "default": true
+      },
+      "useTemplates": {
+        "title": "Add ready-made sound mode groups (Movie, Music, Game, Pure) when no groups are set",
+        "type": "boolean",
+        "default": true
       }
     }
   }

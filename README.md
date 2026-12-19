@@ -67,6 +67,7 @@ MIT
 - **Inputs:** the plugin reads the receiver's input list and adds any new input to the end of the Television inputs and the "Denon Inputs" switches. Existing inputs never move, so automations keep working. Turn off with `"scanInputs": false`.
 - **Stations:** the plugin reads your HEOS favorites and creates a "Denon Stations" tile (name: `amp.stationsGroupName`), one button per favorite. Pressing one wakes the receiver if needed and plays that favorite. The buttons follow the favorites' order in the HEOS app, so reordering favorites changes what each button plays. Turn off with `"scanStations": false`.
 - Anything that can't be scanned (sound modes, groups, volume limit) stays in the config. If a scan fails, the plugin logs a warning and keeps the built-in list or the last known one.
+- **Sound mode templates:** the receiver can't list the sound modes it supports, so when no groups are configured the plugin adds ready-made groups (DENON MOVIE, MUSIC, GAME, PURE) with modes confirmed on the X2400H. Turn off with `"useTemplates": false`.
 - **Name prefix:** `namePrefix` on a group (for example `"DENON"`) is shown before each switch name in Apple Home. Only the displayed name changes.
 
 ## חיפוש אוטומטי, קלטים ותחנות (1.6.0)
@@ -75,6 +76,7 @@ MIT
 - **קלטים:** הפלאגין קורא את רשימת הקלטים של המקלט ומוסיף כל קלט חדש בסוף קלטי הטלוויזיה ומתגי "Denon Inputs". קלטים קיימים לא זזים, כך שהאוטומציות ממשיכות לעבוד. לכיבוי: `"scanInputs": false`.
 - **תחנות:** הפלאגין קורא את המועדפים של HEOS ויוצר אריח "Denon Stations" (השם: `amp.stationsGroupName`) עם כפתור לכל מועדף. לחיצה מעירה את המקלט אם צריך ומפעילה את התחנה. הכפתורים עוקבים אחרי סדר המועדפים באפליקציית HEOS, ולכן שינוי סדר המועדפים משנה מה כל כפתור מפעיל. לכיבוי: `"scanStations": false`.
 - מה שאי אפשר לסרוק (מצבי צליל, קבוצות, הגבלת עוצמה) נשאר בקונפיג. אם סריקה נכשלת, הפלאגין רושם אזהרה ומשתמש ברשימה המובנית או באחרונה שנודעה.
+- **תבניות מצבי צליל:** המקלט לא מוסר רשימה של מצבי הצליל שהוא תומך בהם, ולכן כשלא הוגדרו קבוצות הפלאגין מוסיף קבוצות מוכנות (DENON MOVIE, MUSIC, GAME, PURE) עם מצבים שאושרו ב-X2400H. לכיבוי: `"useTemplates": false`.
 - **קידומת שם:** `namePrefix` בקבוצה (למשל `"DENON"`) מופיע לפני כל שם מתג ב-Apple Home. משתנה רק השם המוצג.
 
 ## Support
