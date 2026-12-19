@@ -52,17 +52,30 @@ function discoverReceivers(ms) {
   });
 }
 
-function httpGet(host, p, ms) {
+function httpGet(host, port, p, ms, hops) {
   return new Promise((resolve, reject) => {
-    const req = http.get({ host, port: 80, path: p, timeout: ms }, (res) => {
-      if (res.statusCode !== 200) { res.resume(); reject(new Error('HTTP ' + res.statusCode)); return; }
-      let d = '';
-      res.setEncoding('utf8');
-      res.on('data', (c) => { d += c; });
-      res.on('end', () => resolve(d));
-    });
-    req.on('timeout', () => req.destroy(new Error('timeout')));
-    req.on('error', reject);
+    const get = (mod, opts, left) => {
+      const req = mod.get(opts, (res) => {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && left > 0) {
+          res.resume();
+          let u;
+          try { u = new URL(res.headers.location, 'http://' + opts.host + ':' + opts.port + opts.path); } catch (e) { reject(e); return; }
+          const https = u.protocol === 'https:';
+          get(https ? require('https') : http, {
+            host: u.hostname, port: u.port || (https ? 443 : 80), path: u.pathname + u.search, timeout: ms, rejectUnauthorized: false,
+          }, left - 1);
+          return;
+        }
+        if (res.statusCode !== 200) { res.resume(); reject(new Error('HTTP ' + res.statusCode)); return; }
+        let d = '';
+        res.setEncoding('utf8');
+        res.on('data', (c) => { d += c; });
+        res.on('end', () => resolve(d));
+      });
+      req.on('timeout', () => req.destroy(new Error('timeout')));
+      req.on('error', reject);
+    };
+    get(http, { host, port, path: p, timeout: ms }, hops === undefined ? 3 : hops);
   });
 }
 
@@ -79,7 +92,16 @@ function xmlLeaves(str) {
 }
 
 async function fetchInputs(host) {
-  const xml = await httpGet(host, '/goform/formMainZone_MainZoneXml.xml?_=' + Date.now(), 4000);
+  let xml = '';
+  const errs = [];
+  for (const port of [8080, 80]) {
+    try {
+      xml = await httpGet(host, port, '/goform/formMainZone_MainZoneXml.xml?_=' + Date.now(), 4000);
+      if (xml.indexOf('InputFuncList') >= 0) break;
+      errs.push('port ' + port + ': no input list in reply');
+    } catch (e) { errs.push('port ' + port + ': ' + e.message); }
+  }
+  if (xml.indexOf('InputFuncList') < 0) throw new Error(errs.join('; '));
   const funcs = xmlLeaves(xmlBlock(xml, 'InputFuncList'));
   let names = xmlLeaves(xmlBlock(xml, 'RenameSource'));
   let del = xmlLeaves(xmlBlock(xml, 'SourceDelete'));
@@ -716,7 +738,7 @@ class DenonSoundMode {
             cache.stations = st;
             this.log.info('Found ' + st.length + ' HEOS favorite stations.');
           } else {
-            this.log.info('No HEOS favorites found.');
+            this.log.info('No HEOS favorites found (add stations to Favorites in the HEOS app and restart).');
           }
         } catch (e) {
           this.log.warn('Station scan failed (' + e.message + '); using the last known list.');

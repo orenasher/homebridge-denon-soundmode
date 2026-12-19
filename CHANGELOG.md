@@ -1,5 +1,10 @@
 # Changelog · מה חדש
 
+## 1.7.1
+
+- 🛠️ **Input scan now works on the AVR-X2400H** – the receiver answered the scan with a redirect (HTTP 301), so the input list could not be read. The plugin now asks on port 8080 first, follows redirects, and says clearly in the log what it tried if the scan still fails. Nothing changes in your existing switches.
+- 🛠️ **סריקת הקלטים עובדת עכשיו ב-AVR-X2400H** – המקלט ענה לסריקה בהפניה (HTTP 301), ולכן אי אפשר היה לקרוא את רשימת הקלטים. הפלאגין פונה עכשיו קודם לפורט 8080, עוקב אחרי הפניות, וברישום אומר בבירור מה ניסה אם הסריקה עדיין נכשלת. המתגים הקיימים שלך לא משתנים.
+
 ## 1.7.0
 
 - 🎛️ **Ready-made sound mode groups** – if you haven't set up any groups, the plugin now adds four ready-made ones by itself: **DENON MOVIE, DENON MUSIC, DENON GAME and DENON PURE**, with the modes confirmed to work on the AVR-X2400H. The receiver can't list the modes it supports, so these are built-in templates. If you already have groups, nothing changes. Turn off with `"useTemplates": false`.
