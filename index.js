@@ -1,5 +1,9 @@
 'use strict';
 const net = require('net');
+const dgram = require('dgram');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
 
 const PLUGIN = '@orenasher/homebridge-denon-soundmode';
 const PLATFORM = 'DenonSoundMode';
@@ -18,6 +22,112 @@ const INPUTS = [
   { name: 'Tuner', code: 'TUNER' },
   { name: 'HEOS Music', code: 'NET' },
 ];
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Receiver "SI" codes for the input names the receiver reports over HTTP.
+const SI_MAP = {
+  'TV AUDIO': 'TV', 'CBL/SAT': 'SAT/CBL', 'DVD': 'DVD', 'BLU-RAY': 'BD', 'GAME': 'GAME',
+  'AUX1': 'AUX1', 'AUX2': 'AUX2', 'MEDIA PLAYER': 'MPLAY', 'CD': 'CD', 'TUNER': 'TUNER',
+  'NETWORK': 'NET', 'ONLINE MUSIC': 'NET', 'HEOS MUSIC': 'NET', 'BLUETOOTH': 'BT',
+  'PHONO': 'PHONO', 'INTERNET RADIO': 'IRADIO', 'USB': 'USB/IPOD', 'USB/IPOD': 'USB/IPOD',
+};
+
+function discoverReceivers(ms) {
+  return new Promise((resolve) => {
+    const found = new Set();
+    let sock;
+    try { sock = dgram.createSocket({ type: 'udp4', reuseAddr: true }); } catch (e) { resolve([]); return; }
+    sock.on('error', () => {});
+    sock.on('message', (buf, rinfo) => { if (/denon|marantz/i.test(buf.toString())) found.add(rinfo.address); });
+    const msg = Buffer.from([
+      'M-SEARCH * HTTP/1.1', 'HOST: 239.255.255.250:1900', 'MAN: "ssdp:discover"', 'MX: 2',
+      'ST: urn:schemas-denon-com:device:ACT-Denon:1', '', '',
+    ].join('\r\n'));
+    sock.bind(() => {
+      const go = () => { try { sock.send(msg, 1900, '239.255.255.250'); } catch (e) { /* ignore */ } };
+      go(); setTimeout(go, 800);
+    });
+    setTimeout(() => { try { sock.close(); } catch (e) { /* ignore */ } resolve([...found].sort()); }, ms);
+  });
+}
+
+function httpGet(host, p, ms) {
+  return new Promise((resolve, reject) => {
+    const req = http.get({ host, port: 80, path: p, timeout: ms }, (res) => {
+      if (res.statusCode !== 200) { res.resume(); reject(new Error('HTTP ' + res.statusCode)); return; }
+      let d = '';
+      res.setEncoding('utf8');
+      res.on('data', (c) => { d += c; });
+      res.on('end', () => resolve(d));
+    });
+    req.on('timeout', () => req.destroy(new Error('timeout')));
+    req.on('error', reject);
+  });
+}
+
+function xmlBlock(xml, tag) {
+  const m = xml.match(new RegExp('<' + tag + '>([\\s\\S]*?)</' + tag + '>'));
+  return m ? m[1] : '';
+}
+function xmlLeaves(str) {
+  const out = [];
+  const re = /<value>([^<]*)<\/value>/g;
+  let m;
+  while ((m = re.exec(str))) out.push(m[1].trim());
+  return out;
+}
+
+async function fetchInputs(host) {
+  const xml = await httpGet(host, '/goform/formMainZone_MainZoneXml.xml?_=' + Date.now(), 4000);
+  const funcs = xmlLeaves(xmlBlock(xml, 'InputFuncList'));
+  let names = xmlLeaves(xmlBlock(xml, 'RenameSource'));
+  let del = xmlLeaves(xmlBlock(xml, 'SourceDelete'));
+  if (names.length !== funcs.length) names = funcs.slice();
+  if (del.length !== funcs.length) del = funcs.map(() => 'USE');
+  const out = [];
+  funcs.forEach((f, i) => {
+    const code = SI_MAP[f.toUpperCase()];
+    if (code && del[i] !== 'DEL' && !out.some((o) => o.code === code)) out.push({ name: names[i] || f, code });
+  });
+  return out;
+}
+
+function heos(host, cmd, ms) {
+  return new Promise((resolve, reject) => {
+    const s = net.connect(1255, host);
+    let buf = '';
+    let done = false;
+    let t = null;
+    const end = (err, val) => {
+      if (done) return;
+      done = true; clearTimeout(t); s.destroy();
+      if (err) reject(err); else resolve(val);
+    };
+    t = setTimeout(() => end(new Error('HEOS timeout')), ms || 6000);
+    s.on('connect', () => s.write('heos://' + cmd + '\r\n'));
+    s.on('error', (e) => end(e));
+    s.on('data', (d) => {
+      buf += d.toString('utf8');
+      const lines = buf.split(/\r\n/);
+      buf = lines.pop();
+      for (const l of lines) {
+        let j;
+        try { j = JSON.parse(l); } catch (e) { continue; }
+        if (!j.heos || j.heos.command !== cmd.split('?')[0]) continue;
+        if (/command under process/.test(j.heos.message || '')) continue;
+        if (j.heos.result === 'fail') { end(new Error(j.heos.message || 'HEOS failed')); return; }
+        end(null, j);
+        return;
+      }
+    });
+  });
+}
+
+async function fetchStations(host) {
+  const r = await heos(host, 'browse/browse?sid=1028');
+  return (r.payload || []).filter((x) => x && x.name).map((x, i) => ({ name: x.name, preset: i + 1 }));
+}
 
 module.exports = (api) => {
   api.registerPlatform(PLUGIN, PLATFORM, DenonSoundMode);
@@ -145,6 +255,7 @@ class ModeGroup {
     const { Service, Characteristic } = platform.api.hap;
     this.platform = platform;
     this.name = cfg.name;
+    this.namePrefix = cfg.namePrefix || '';
     this.Characteristic = Characteristic;
     this.pending = [];
     this.timer = null;
@@ -178,9 +289,10 @@ class ModeGroup {
     const subtype = 'sw' + i;
     let sw = this.accessory.getServiceById(Service.Switch, subtype);
     if (!sw) sw = this.accessory.addService(Service.Switch, m.name, subtype);
-    sw.setCharacteristic(Characteristic.Name, m.name);
+    const shown = this.namePrefix ? this.namePrefix + ' ' + m.name : m.name;
+    sw.setCharacteristic(Characteristic.Name, shown);
     sw.addOptionalCharacteristic(Characteristic.ConfiguredName);
-    sw.setCharacteristic(Characteristic.ConfiguredName, m.name);
+    sw.setCharacteristic(Characteristic.ConfiguredName, shown);
     const item = { cfg: m, kind, command: m.command, stateless: !!m.stateless, match, sw };
     sw.getCharacteristic(Characteristic.On)
       .onGet(() => this.isOn(item))
@@ -332,14 +444,14 @@ class TelevisionAccessory {
     this.tv.getCharacteristic(Characteristic.ActiveIdentifier)
       .onGet(() => this.currentIdentifier())
       .onSet((id2) => {
-        const input = INPUTS[id2 - 1];
+        const input = platform.inputs[id2 - 1];
         if (input) {
           this.platform.log.info('Setting input: ' + input.name);
           this.platform.denon.setInput(input.code);
         }
       });
 
-    this.inputs = INPUTS.map((inp, i) => {
+    this.inputs = platform.inputs.map((inp, i) => {
       const subtype = 'ampinput' + i;
       let src = accessory.getServiceById(Service.InputSource, subtype);
       if (!src) src = accessory.addService(Service.InputSource, inp.name, subtype);
@@ -357,7 +469,7 @@ class TelevisionAccessory {
   }
   currentIdentifier() {
     const code = this.platform.input;
-    const idx = INPUTS.findIndex((i) => i.code === code);
+    const idx = this.platform.inputs.findIndex((i) => i.code === code);
     return idx >= 0 ? idx + 1 : 0;
   }
   refresh() {
@@ -384,7 +496,7 @@ class InputSwitchGroup {
       .setCharacteristic(Characteristic.Model, 'Inputs')
       .setCharacteristic(Characteristic.SerialNumber, 'denon-inputs');
 
-    this.items = INPUTS.map((inp, i) => {
+    this.items = platform.inputs.map((inp, i) => {
       const subtype = 'inputsw' + i;
       let sw = accessory.getServiceById(Service.Switch, subtype);
       if (!sw) sw = accessory.addService(Service.Switch, inp.name, subtype);
@@ -432,6 +544,57 @@ class InputSwitchGroup {
   }
 }
 
+class StationGroup {
+  constructor(platform, cfg, stations) {
+    const { Service, Characteristic } = platform.api.hap;
+    this.platform = platform;
+    this.Characteristic = Characteristic;
+    this.name = (cfg && cfg.stationsGroupName) || 'Denon Stations';
+
+    const id = platform.api.hap.uuid.generate(PLUGIN + '-stations-' + this.name);
+    const { accessory } = platform.getOrCreateAccessory(this.name, id);
+    this.accessory = accessory;
+
+    const info = accessory.getService(Service.AccessoryInformation) || accessory.addService(Service.AccessoryInformation);
+    info.setCharacteristic(Characteristic.Manufacturer, 'Denon')
+      .setCharacteristic(Characteristic.Model, 'HEOS favorites')
+      .setCharacteristic(Characteristic.SerialNumber, 'denon-stations');
+
+    for (const old of accessory.services.filter((x) => x.UUID === Service.Switch.UUID && /^stationsw\d+$/.test(x.subtype || '') && parseInt(x.subtype.slice(9), 10) >= stations.length)) {
+      accessory.removeService(old);
+    }
+    this.items = stations.map((st, i) => {
+      const subtype = 'stationsw' + i;
+      let sw = accessory.getServiceById(Service.Switch, subtype);
+      if (!sw) sw = accessory.addService(Service.Switch, st.name, subtype);
+      sw.setCharacteristic(Characteristic.Name, st.name);
+      sw.addOptionalCharacteristic(Characteristic.ConfiguredName);
+      sw.setCharacteristic(Characteristic.ConfiguredName, st.name);
+      sw.getCharacteristic(Characteristic.On)
+        .onGet(() => false)
+        .onSet((v) => {
+          if (v) this.play(st);
+          setTimeout(() => sw.updateCharacteristic(Characteristic.On, false), 1000);
+        });
+      return { st, sw };
+    });
+  }
+  async play(st) {
+    const p = this.platform;
+    try {
+      if (p.power !== true) { p.denon.setPower(true); await sleep(4000); }
+      const pl = await heos(p.host, 'player/get_players');
+      const players = pl.payload || [];
+      const me = players.find((x) => x.ip === p.host) || players[0];
+      if (!me) throw new Error('no HEOS player found');
+      p.log.info('Playing station: ' + st.name);
+      await heos(p.host, 'browse/play_preset?pid=' + me.pid + '&preset=' + st.preset);
+    } catch (e) {
+      p.log.warn('Could not play "' + st.name + '": ' + e.message);
+    }
+  }
+}
+
 class DenonSoundMode {
   constructor(log, config, api) {
     this.log = log;
@@ -444,8 +607,11 @@ class DenonSoundMode {
     this.muted = null;
     this.input = null;
     this.cached = new Map();
+    this.inputs = INPUTS.slice();
+    this.stations = [];
+    this.host = config.host;
 
-    api.on('didFinishLaunching', () => this.setup());
+    api.on('didFinishLaunching', () => this.start());
   }
 
   configureAccessory(accessory) {
@@ -464,6 +630,77 @@ class DenonSoundMode {
     return { accessory, isNew };
   }
 
+  async start() {
+    const config = this.config;
+    let cache = {};
+    let cachePath = null;
+    try {
+      cachePath = path.join(this.api.user.persistPath(), 'denon-soundmode-scan.json');
+      cache = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+    } catch (e) { /* no cache yet */ }
+
+    try {
+      let host = (config.host || '').trim();
+      if (!host) {
+        this.log.info('No receiver IP set - searching the network for Denon receivers...');
+        for (;;) {
+          const list = await discoverReceivers(4000);
+          if (list.length) {
+            host = list[0];
+            this.log.info('Found Denon receiver(s): ' + list.join(', ') + ' - using ' + host);
+            if (list.length > 1) this.log.warn('More than one receiver found. Set "Receiver IP" to choose another one.');
+            break;
+          }
+          if (cache.host) {
+            host = cache.host;
+            this.log.warn('Search found nothing; using last known receiver ' + host);
+            break;
+          }
+          this.log.warn('No Denon receiver found yet; retrying in 30 seconds. (You can also set the IP manually.)');
+          await sleep(30000);
+        }
+      }
+      this.host = host;
+      cache.host = host;
+
+      const extras = Array.isArray(cache.extraInputs) ? cache.extraInputs : [];
+      if (config.scanInputs !== false) {
+        try {
+          const found = await fetchInputs(host);
+          for (const f of found) {
+            if (!INPUTS.some((i) => i.code === f.code) && !extras.some((i) => i.code === f.code)) {
+              extras.push(f);
+              this.log.info('New input found on the receiver: ' + f.name + ' (' + f.code + ')');
+            }
+          }
+        } catch (e) {
+          this.log.warn('Input scan failed (' + e.message + '); using the built-in input list.');
+        }
+      }
+      cache.extraInputs = extras;
+      this.inputs = INPUTS.concat(extras);
+
+      if (config.scanStations !== false) {
+        try {
+          const st = await fetchStations(host);
+          if (st.length) {
+            cache.stations = st;
+            this.log.info('Found ' + st.length + ' HEOS favorite stations.');
+          } else {
+            this.log.info('No HEOS favorites found.');
+          }
+        } catch (e) {
+          this.log.warn('Station scan failed (' + e.message + '); using the last known list.');
+        }
+        this.stations = Array.isArray(cache.stations) ? cache.stations : [];
+      }
+      try { if (cachePath) fs.writeFileSync(cachePath, JSON.stringify(cache)); } catch (e) { /* ignore */ }
+    } catch (e) {
+      this.log.error('Auto-discovery failed: ' + e.message);
+    }
+    this.setup();
+  }
+
   setup() {
     const config = this.config;
     const keep = new Set();
@@ -473,6 +710,7 @@ class DenonSoundMode {
     this.volumeAccessory = (config.volume && config.volume.enabled) ? new VolumeAccessory(this, config.volume) : null;
     this.televisionAccessory = (config.amp && config.amp.enabled) ? new TelevisionAccessory(this, config.amp) : null;
     this.inputSwitchGroup = (config.amp && config.amp.enabled) ? new InputSwitchGroup(this, config.amp) : null;
+    this.stationGroup = this.stations.length ? new StationGroup(this, config.amp, this.stations) : null;
     if (this.televisionAccessory) {
       this.log.info('Publishing Denon Amp as a standalone (external) HomeKit accessory.');
       this.api.publishExternalAccessories(PLUGIN, [this.televisionAccessory.accessory]);
@@ -482,6 +720,7 @@ class DenonSoundMode {
       ...this.groups,
       this.volumeAccessory,
       this.inputSwitchGroup,
+      this.stationGroup,
     ].filter(Boolean);
 
     for (const w of all) {
@@ -504,7 +743,7 @@ class DenonSoundMode {
       this.api.unregisterPlatformAccessories(PLUGIN, PLATFORM, stale);
     }
 
-    this.denon = new Denon(this.log, config.host, config.port || 23, config.pollInterval || 5, {
+    this.denon = new Denon(this.log, this.host, config.port || 23, config.pollInterval || 5, {
       onMode: (mode) => {
         if (mode !== this.mode) {
           this.mode = mode;

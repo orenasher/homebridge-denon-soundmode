@@ -12,7 +12,7 @@
         "default": "Denon Sound Modes"
       },
       "host": {
-        "title": "Receiver IP",
+        "title": "Receiver IP (leave empty to auto-discover)",
         "type": "string"
       },
       "port": {
@@ -61,6 +61,11 @@
             "title": "Input switches group name",
             "type": "string",
             "default": "Denon Inputs"
+          },
+          "stationsGroupName": {
+            "title": "Stations switches group name",
+            "type": "string",
+            "default": "Denon Stations"
           }
         }
       },
@@ -77,6 +82,10 @@
             "allZoneStereo": {
               "title": "Add All Zone Stereo switch",
               "type": "boolean"
+            },
+            "namePrefix": {
+              "title": "Name prefix for switches (e.g. DENON)",
+              "type": "string"
             },
             "modes": {
               "title": "Modes",
@@ -111,6 +120,16 @@
             "name"
           ]
         }
+      },
+      "scanInputs": {
+        "title": "Auto-scan receiver inputs (adds new ones only)",
+        "type": "boolean",
+        "default": true
+      },
+      "scanStations": {
+        "title": "Auto-scan HEOS favorite stations",
+        "type": "boolean",
+        "default": true
       }
     },
     "required": [

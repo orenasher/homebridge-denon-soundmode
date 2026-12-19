@@ -1,5 +1,12 @@
 # Changelog · מה חדש
 
+## 1.6.0
+
+- 🔍 **The plugin finds things by itself** – leave "Receiver IP" empty and the plugin searches your network for a Denon receiver. It also scans the receiver for its inputs and adds the new ones (Phono, Bluetooth, USB and so on) to the end of the input list, and it reads your **HEOS favorite stations** into a new "Denon Stations" tile with one button per station (it wakes the receiver if needed). Whatever can't be scanned stays manual, as before. Your existing switches, names and automations are not touched – the scan only adds.
+- 🏷️ **Name prefix per group** – set `namePrefix` (for example `DENON`) on a group to show it before every switch name in Apple Home. Only the displayed name changes, so automations keep working.
+- 🔍 **הפלאגין מוצא דברים לבד** – משאירים את "Receiver IP" ריק והפלאגין מחפש מקלט Denon ברשת. הוא גם סורק את המקלט, מוסיף את הקלטים החדשים (Phono, Bluetooth, USB ועוד) בסוף רשימת הקלטים, וקורא את **תחנות המועדפים של HEOS** לאריח חדש "Denon Stations" עם כפתור לכל תחנה (ומעיר את המקלט אם צריך). מה שאי אפשר לסרוק נשאר ידני, כמו קודם. המתגים, השמות והאוטומציות הקיימים לא משתנים – הסריקה רק מוסיפה.
+- 🏷️ **קידומת שם לכל קבוצה** – מגדירים `namePrefix` (למשל `DENON`) בקבוצה, והוא יופיע לפני כל שם מתג ב-Apple Home. משתנה רק השם המוצג, כך שהאוטומציות ממשיכות לעבוד.
+
 ## 1.4.12
 
 - 🎨 **A nicer community banner in the settings screen** – the links at the top of the settings are now colorful buttons instead of plain text, led by a big **Follow the WhatsApp channel** button, with the WhatsApp community, Facebook group and page, and Telegram below it. Nothing changes in how the plugin works.

@@ -61,6 +61,22 @@ MIT
 - A mode without `command` is status-only: its switch follows the receiver, but pressing it does nothing. Example: `DTS Virtual:X` on the X2400H is reported as `VIRTUAL:X`, but no command that selects it was found.
 - `Auto` (`MSAUTO`) works, but the receiver then reports the mode it chose (for example `STEREO`), so it is a button without status.
 
+## Auto-discovery, inputs and stations (1.6.0)
+
+- **Receiver search:** leave `host` empty and the plugin looks for a Denon receiver on your network (SSDP). If several are found it uses the first and logs all of them; set `host` to choose another one. The last receiver found is remembered.
+- **Inputs:** the plugin reads the receiver's input list and adds any new input to the end of the Television inputs and the "Denon Inputs" switches. Existing inputs never move, so automations keep working. Turn off with `"scanInputs": false`.
+- **Stations:** the plugin reads your HEOS favorites and creates a "Denon Stations" tile (name: `amp.stationsGroupName`), one button per favorite. Pressing one wakes the receiver if needed and plays that favorite. The buttons follow the favorites' order in the HEOS app, so reordering favorites changes what each button plays. Turn off with `"scanStations": false`.
+- Anything that can't be scanned (sound modes, groups, volume limit) stays in the config. If a scan fails, the plugin logs a warning and keeps the built-in list or the last known one.
+- **Name prefix:** `namePrefix` on a group (for example `"DENON"`) is shown before each switch name in Apple Home. Only the displayed name changes.
+
+## חיפוש אוטומטי, קלטים ותחנות (1.6.0)
+
+- **חיפוש מקלט:** משאירים את `host` ריק והפלאגין מחפש מקלט Denon ברשת (SSDP). אם נמצאו כמה, הוא משתמש בראשון ורושם את כולם ביומן; אפשר להגדיר `host` כדי לבחור אחר. המקלט האחרון שנמצא נשמר.
+- **קלטים:** הפלאגין קורא את רשימת הקלטים של המקלט ומוסיף כל קלט חדש בסוף קלטי הטלוויזיה ומתגי "Denon Inputs". קלטים קיימים לא זזים, כך שהאוטומציות ממשיכות לעבוד. לכיבוי: `"scanInputs": false`.
+- **תחנות:** הפלאגין קורא את המועדפים של HEOS ויוצר אריח "Denon Stations" (השם: `amp.stationsGroupName`) עם כפתור לכל מועדף. לחיצה מעירה את המקלט אם צריך ומפעילה את התחנה. הכפתורים עוקבים אחרי סדר המועדפים באפליקציית HEOS, ולכן שינוי סדר המועדפים משנה מה כל כפתור מפעיל. לכיבוי: `"scanStations": false`.
+- מה שאי אפשר לסרוק (מצבי צליל, קבוצות, הגבלת עוצמה) נשאר בקונפיג. אם סריקה נכשלת, הפלאגין רושם אזהרה ומשתמש ברשימה המובנית או באחרונה שנודעה.
+- **קידומת שם:** `namePrefix` בקבוצה (למשל `"DENON"`) מופיע לפני כל שם מתג ב-Apple Home. משתנה רק השם המוצג.
+
 ## Support
 
 If this plugin saves you time, you can buy me a coffee: [paypal.me/orenasher](https://paypal.me/orenasher). Thank you!
