@@ -1,5 +1,10 @@
 # Changelog · מה חדש
 
+## 1.8.0
+
+- 🎛️ **Ready-made sound mode groups with a settings screen** – new section "Ready-made sound mode groups": a switch for each group (**DENON MOVIE, MUSIC, GAME, PURE**), a switch for every sound mode inside it, a field to rename each one, and a name prefix (default `DENON`). The groups and their order are the same as the ones built by hand, so each mode keeps its fixed place and your automations are not affected when you turn modes off or rename them. If one of your own groups has the same name, yours is used and the ready-made one is skipped. The old `useTemplates` option still works.
+- 🎛️ **קבוצות צליל מוכנות עם מסך הגדרות** – אזור חדש "Ready-made sound mode groups": מתג לכל קבוצה (**DENON MOVIE, MUSIC, GAME, PURE**), מתג לכל מצב צליל בתוכה, שדה לשינוי שם לכל אחד, וקידומת שם (ברירת מחדל `DENON`). הקבוצות והסדר זהים לאלה שנבנו ידנית, ולכל מצב יש מקום קבוע, כך שכיבוי מצבים או שינוי שמות לא פוגעים באוטומציות. אם לאחת הקבוצות שהגדרת בעצמך יש אותו שם, הקבוצה שלך נשארת והמוכנה מדלגת. האפשרות הישנה `useTemplates` ממשיכה לעבוד.
+
 ## 1.7.1
 
 - 🛠️ **Input scan now works on the AVR-X2400H** – the receiver answered the scan with a redirect (HTTP 301), so the input list could not be read. The plugin now asks on port 8080 first, follows redirects, and says clearly in the log what it tried if the scan still fails. Nothing changes in your existing switches.

@@ -151,38 +151,82 @@ async function fetchStations(host) {
   return (r.payload || []).filter((x) => x && x.name).map((x, i) => ({ name: x.name, preset: i + 1 }));
 }
 
-// Ready-made sound mode groups, used only when no groups are configured.
-// Only modes confirmed to work on the AVR-X2400H.
-const TEMPLATE_GROUPS = [
-  { name: 'DENON MOVIE', allZoneStereo: true, modes: [
-    { name: 'Dolby Surround', command: 'DOLBY DIGITAL', match: '^DOLBY' },
-    { name: 'DTS Surround', command: 'DTS SURROUND', match: '^DTS' },
-    { name: 'DTS Virtual:X', match: '^VIRTUAL:X$' },
-    { name: 'Multi Ch Stereo', command: 'MCH STEREO' },
-    { name: 'Stereo', command: 'STEREO' },
+// Ready-made sound mode groups (templates). Same grouping, order and ids as the
+// hand-made groups: the position of a mode is its fixed slot (the HomeKit subtype),
+// so switching a mode on or off or renaming it never moves the other switches and
+// automations keep working. All Zone Stereo takes the slot after the last mode.
+const TEMPLATES = [
+  { key: 'movie', name: 'DENON MOVIE', modes: [
+    { key: 'stereo', name: 'Stereo', command: 'STEREO' },
+    { key: 'dolby', name: 'Dolby Surround', command: 'DOLBY DIGITAL', match: '^DOLBY' },
+    { key: 'neural', name: 'DTS Neural:X', command: 'DTS SURROUND', match: '^(NEURAL:X|DTS)' },
+    { key: 'virtualx', name: 'DTS Virtual:X', match: '^VIRTUAL:X$' },
+    { key: 'mch', name: 'Multi Ch Stereo', command: 'MCH STEREO' },
+    { key: 'mono', name: 'Mono Movie', command: 'MONO MOVIE' },
+    { key: 'virtual', name: 'Virtual', command: 'VIRTUAL' },
   ] },
-  { name: 'DENON MUSIC', allZoneStereo: true, modes: [
-    { name: 'Stereo', command: 'STEREO' },
-    { name: 'Multi Ch Stereo', command: 'MCH STEREO' },
-    { name: 'Rock Arena', command: 'ROCK ARENA' },
-    { name: 'Virtual', command: 'VIRTUAL' },
+  { key: 'music', name: 'DENON MUSIC', modes: [
+    { key: 'stereo', name: 'Stereo', command: 'STEREO' },
+    { key: 'dolby', name: 'Dolby Surround', command: 'DOLBY DIGITAL', match: '^DOLBY' },
+    { key: 'neural', name: 'DTS Neural:X', command: 'DTS SURROUND', match: '^(NEURAL:X|DTS)' },
+    { key: 'virtualx', name: 'DTS Virtual:X', match: '^VIRTUAL:X$' },
+    { key: 'mch', name: 'Multi Ch Stereo', command: 'MCH STEREO' },
+    { key: 'rock', name: 'Rock Arena', command: 'ROCK ARENA' },
+    { key: 'jazz', name: 'Jazz Club', command: 'JAZZ CLUB' },
+    { key: 'matrix', name: 'Matrix', command: 'MATRIX' },
+    { key: 'virtual', name: 'Virtual', command: 'VIRTUAL' },
   ] },
-  { name: 'DENON GAME', modes: [
-    { name: 'Video Game', command: 'VIDEO GAME' },
-    { name: 'Stereo', command: 'STEREO' },
-    { name: 'Dolby Surround', command: 'DOLBY DIGITAL', match: '^DOLBY' },
-    { name: 'DTS Surround', command: 'DTS SURROUND', match: '^DTS' },
+  { key: 'game', name: 'DENON GAME', modes: [
+    { key: 'stereo', name: 'Stereo', command: 'STEREO' },
+    { key: 'dolby', name: 'Dolby Surround', command: 'DOLBY DIGITAL', match: '^DOLBY' },
+    { key: 'neural', name: 'DTS Neural:X', command: 'DTS SURROUND', match: '^(NEURAL:X|DTS)' },
+    { key: 'virtualx', name: 'DTS Virtual:X', match: '^VIRTUAL:X$' },
+    { key: 'mch', name: 'Multi Ch Stereo', command: 'MCH STEREO' },
+    { key: 'videogame', name: 'Video Game', command: 'VIDEO GAME' },
+    { key: 'virtual', name: 'Virtual', command: 'VIRTUAL' },
   ] },
-  { name: 'DENON PURE', modes: [
-    { name: 'Direct', command: 'DIRECT' },
-    { name: 'Pure Direct', command: 'PURE DIRECT' },
-    { name: 'Auto', command: 'AUTO', stateless: true },
+  { key: 'pure', name: 'DENON PURE', modes: [
+    { key: 'direct', name: 'Direct', command: 'DIRECT' },
+    { key: 'puredirect', name: 'Pure Direct', command: 'PURE DIRECT' },
+    { key: 'auto', name: 'Auto', command: 'AUTO', stateless: true },
   ] },
 ];
+
+// Turns the "templates" settings into group configs. Skips a template whose
+// name is already used by one of your own groups (same HomeKit accessory).
+function buildTemplateGroups(tc, takenNames, log) {
+  const prefix = tc.prefix === undefined ? 'DENON' : String(tc.prefix);
+  const out = [];
+  for (const t of TEMPLATES) {
+    const g = tc[t.key] || {};
+    if (g.enabled === false) continue;
+    const name = (g.name && String(g.name).trim()) || t.name;
+    if (takenNames.has(name)) {
+      log.info('Ready-made group "' + name + '" skipped - you already have a group with that name.');
+      continue;
+    }
+    const modes = [];
+    t.modes.forEach((m, slot) => {
+      const c = g[m.key] || {};
+      if (c.enabled === false) return;
+      modes.push(Object.assign({}, m, { slot, name: (c.name && String(c.name).trim()) || m.name }));
+    });
+    const a = g.azs || {};
+    const cfg = { name, namePrefix: prefix, template: true, modes };
+    if (a.enabled !== false) {
+      cfg.azsSlot = t.modes.length;
+      cfg.azsName = (a.name && String(a.name).trim()) || 'All Zone Stereo';
+    }
+    out.push(cfg);
+  }
+  return out;
+}
 
 module.exports = (api) => {
   api.registerPlatform(PLUGIN, PLATFORM, DenonSoundMode);
 };
+module.exports.TEMPLATES = TEMPLATES;
+module.exports.buildTemplateGroups = buildTemplateGroups;
 
 class Denon {
   static parseVol(digits) {
@@ -321,9 +365,18 @@ class ModeGroup {
       .setCharacteristic(Characteristic.SerialNumber, 'denon-soundmode-' + cfg.name);
 
     const modes = cfg.modes || [];
-    this.items = modes.map((m, i) => this.makeItem(m, i, 'mode'));
-    if (cfg.allZoneStereo) {
+    this.items = modes.map((m, i) => this.makeItem(m, m.slot !== undefined ? m.slot : i, 'mode'));
+    if (cfg.azsSlot !== undefined) {
+      this.items.push(this.makeItem({ name: cfg.azsName || 'All Zone Stereo' }, cfg.azsSlot, 'azs'));
+    } else if (cfg.allZoneStereo) {
       this.items.push(this.makeItem({ name: 'All Zone Stereo' }, modes.length, 'azs'));
+    }
+    if (cfg.template) {
+      // drop switches of modes that were turned off
+      const used = new Set(this.items.map((it) => it.subtype));
+      for (const old of accessory.services.filter((x) => x.UUID === Service.Switch.UUID && /^sw\d+$/.test(x.subtype || '') && !used.has(x.subtype))) {
+        accessory.removeService(old);
+      }
     }
   }
   makeItem(m, i, kind) {
@@ -344,7 +397,7 @@ class ModeGroup {
     sw.setCharacteristic(Characteristic.Name, shown);
     sw.addOptionalCharacteristic(Characteristic.ConfiguredName);
     sw.setCharacteristic(Characteristic.ConfiguredName, shown);
-    const item = { cfg: m, kind, command: m.command, stateless: !!m.stateless, match, sw };
+    const item = { cfg: m, kind, subtype, command: m.command, stateless: !!m.stateless, match, sw };
     sw.getCharacteristic(Characteristic.On)
       .onGet(() => this.isOn(item))
       .onSet((v) => this.set(item, v));
@@ -757,10 +810,14 @@ class DenonSoundMode {
     const keep = new Set();
     const toRegister = [];
 
-    let groupCfgs = config.groups || [];
-    if (!groupCfgs.length && config.useTemplates !== false) {
-      groupCfgs = TEMPLATE_GROUPS;
-      this.log.info('No sound mode groups configured - adding the ready-made groups: ' + groupCfgs.map((g) => g.name).join(', '));
+    const groupCfgs = (config.groups || []).slice();
+    const tc = config.templates || {};
+    const useTemplates = tc.enabled === true || (tc.enabled === undefined && !groupCfgs.length && config.useTemplates !== false);
+    if (useTemplates) {
+      const taken = new Set(groupCfgs.map((g) => g.name));
+      const tg = buildTemplateGroups(tc, taken, this.log);
+      if (tg.length) this.log.info('Adding ready-made sound mode groups: ' + tg.map((g) => g.name).join(', '));
+      groupCfgs.push(...tg);
     }
     this.groups = groupCfgs.map((g) => new ModeGroup(this, g));
     this.volumeAccessory = (config.volume && config.volume.enabled) ? new VolumeAccessory(this, config.volume) : null;

@@ -69,6 +69,566 @@
           }
         }
       },
+      "templates": {
+        "title": "Ready-made sound mode groups (Movie, Music, Game, Pure)",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "title": "Add ready-made sound mode groups (turn off if you only use your own groups below)",
+            "type": "boolean",
+            "default": true
+          },
+          "prefix": {
+            "title": "Name prefix for the switches (shown before every switch name)",
+            "type": "string",
+            "default": "DENON"
+          },
+          "movie": {
+            "title": "🎬 DENON MOVIE group",
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "title": "Show this group",
+                "type": "boolean",
+                "default": true
+              },
+              "name": {
+                "title": "Group name (tile name - changing it creates a new tile and breaks automations)",
+                "type": "string",
+                "default": "DENON MOVIE"
+              },
+              "stereo": {
+                "title": "Stereo",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Stereo"
+                  }
+                }
+              },
+              "dolby": {
+                "title": "Dolby Surround",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Dolby Surround"
+                  }
+                }
+              },
+              "neural": {
+                "title": "DTS Neural:X",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "DTS Neural:X"
+                  }
+                }
+              },
+              "virtualx": {
+                "title": "DTS Virtual:X (status only)",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "DTS Virtual:X"
+                  }
+                }
+              },
+              "mch": {
+                "title": "Multi Ch Stereo",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Multi Ch Stereo"
+                  }
+                }
+              },
+              "mono": {
+                "title": "Mono Movie",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Mono Movie"
+                  }
+                }
+              },
+              "virtual": {
+                "title": "Virtual",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Virtual"
+                  }
+                }
+              },
+              "azs": {
+                "title": "All Zone Stereo",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "All Zone Stereo"
+                  }
+                }
+              }
+            }
+          },
+          "music": {
+            "title": "🎵 DENON MUSIC group",
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "title": "Show this group",
+                "type": "boolean",
+                "default": true
+              },
+              "name": {
+                "title": "Group name (tile name - changing it creates a new tile and breaks automations)",
+                "type": "string",
+                "default": "DENON MUSIC"
+              },
+              "stereo": {
+                "title": "Stereo",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Stereo"
+                  }
+                }
+              },
+              "dolby": {
+                "title": "Dolby Surround",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Dolby Surround"
+                  }
+                }
+              },
+              "neural": {
+                "title": "DTS Neural:X",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "DTS Neural:X"
+                  }
+                }
+              },
+              "virtualx": {
+                "title": "DTS Virtual:X (status only)",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "DTS Virtual:X"
+                  }
+                }
+              },
+              "mch": {
+                "title": "Multi Ch Stereo",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Multi Ch Stereo"
+                  }
+                }
+              },
+              "rock": {
+                "title": "Rock Arena",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Rock Arena"
+                  }
+                }
+              },
+              "jazz": {
+                "title": "Jazz Club",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Jazz Club"
+                  }
+                }
+              },
+              "matrix": {
+                "title": "Matrix",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Matrix"
+                  }
+                }
+              },
+              "virtual": {
+                "title": "Virtual",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Virtual"
+                  }
+                }
+              },
+              "azs": {
+                "title": "All Zone Stereo",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "All Zone Stereo"
+                  }
+                }
+              }
+            }
+          },
+          "game": {
+            "title": "🎮 DENON GAME group",
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "title": "Show this group",
+                "type": "boolean",
+                "default": true
+              },
+              "name": {
+                "title": "Group name (tile name - changing it creates a new tile and breaks automations)",
+                "type": "string",
+                "default": "DENON GAME"
+              },
+              "stereo": {
+                "title": "Stereo",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Stereo"
+                  }
+                }
+              },
+              "dolby": {
+                "title": "Dolby Surround",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Dolby Surround"
+                  }
+                }
+              },
+              "neural": {
+                "title": "DTS Neural:X",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "DTS Neural:X"
+                  }
+                }
+              },
+              "virtualx": {
+                "title": "DTS Virtual:X (status only)",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "DTS Virtual:X"
+                  }
+                }
+              },
+              "mch": {
+                "title": "Multi Ch Stereo",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Multi Ch Stereo"
+                  }
+                }
+              },
+              "videogame": {
+                "title": "Video Game",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Video Game"
+                  }
+                }
+              },
+              "virtual": {
+                "title": "Virtual",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Virtual"
+                  }
+                }
+              },
+              "azs": {
+                "title": "All Zone Stereo",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "All Zone Stereo"
+                  }
+                }
+              }
+            }
+          },
+          "pure": {
+            "title": "🔊 DENON PURE group",
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "title": "Show this group",
+                "type": "boolean",
+                "default": true
+              },
+              "name": {
+                "title": "Group name (tile name - changing it creates a new tile and breaks automations)",
+                "type": "string",
+                "default": "DENON PURE"
+              },
+              "direct": {
+                "title": "Direct",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Direct"
+                  }
+                }
+              },
+              "puredirect": {
+                "title": "Pure Direct",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Pure Direct"
+                  }
+                }
+              },
+              "auto": {
+                "title": "Auto",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Auto"
+                  }
+                }
+              },
+              "azs": {
+                "title": "All Zone Stereo",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "All Zone Stereo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "groups": {
         "title": "Groups (one tile each)",
         "type": "array",
@@ -128,11 +688,6 @@
       },
       "scanStations": {
         "title": "Auto-scan HEOS favorite stations",
-        "type": "boolean",
-        "default": true
-      },
-      "useTemplates": {
-        "title": "Add ready-made sound mode groups (Movie, Music, Game, Pure) when no groups are set",
         "type": "boolean",
         "default": true
       }
