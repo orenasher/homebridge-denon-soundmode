@@ -226,6 +226,7 @@ module.exports = (api) => {
   api.registerPlatform(PLUGIN, PLATFORM, DenonSoundMode);
 };
 module.exports.TEMPLATES = TEMPLATES;
+module.exports.INPUTS = INPUTS;
 module.exports.buildTemplateGroups = buildTemplateGroups;
 
 class Denon {
@@ -555,7 +556,9 @@ class TelevisionAccessory {
         }
       });
 
+    const hiddenIn = platform.hiddenInputs;
     this.inputs = platform.inputs.map((inp, i) => {
+      if (hiddenIn.has(inp.code)) return null;
       const subtype = 'ampinput' + i;
       let src = accessory.getServiceById(Service.InputSource, subtype);
       if (!src) src = accessory.addService(Service.InputSource, inp.name, subtype);
@@ -569,7 +572,7 @@ class TelevisionAccessory {
         );
       this.tv.addLinkedService(src);
       return src;
-    });
+    }).filter(Boolean);
   }
   currentIdentifier() {
     const code = this.platform.input;
@@ -600,8 +603,14 @@ class InputSwitchGroup {
       .setCharacteristic(Characteristic.Model, 'Inputs')
       .setCharacteristic(Characteristic.SerialNumber, 'denon-inputs');
 
+    const hiddenIn = platform.hiddenInputs;
     this.items = platform.inputs.map((inp, i) => {
       const subtype = 'inputsw' + i;
+      if (hiddenIn.has(inp.code)) {
+        const old = accessory.getServiceById(Service.Switch, subtype);
+        if (old) accessory.removeService(old);
+        return null;
+      }
       let sw = accessory.getServiceById(Service.Switch, subtype);
       if (!sw) sw = accessory.addService(Service.Switch, inp.name, subtype);
       sw.setCharacteristic(Characteristic.Name, inp.name);
@@ -612,7 +621,7 @@ class InputSwitchGroup {
         .onGet(() => this.isOn(item))
         .onSet((v) => this.set(item, v));
       return item;
-    });
+    }).filter(Boolean);
   }
   isOn(item) {
     if (this.platform.power === false) return false;
@@ -667,8 +676,14 @@ class StationGroup {
     for (const old of accessory.services.filter((x) => x.UUID === Service.Switch.UUID && /^stationsw\d+$/.test(x.subtype || '') && parseInt(x.subtype.slice(9), 10) >= stations.length)) {
       accessory.removeService(old);
     }
+    const hiddenSt = platform.hiddenStations;
     this.items = stations.map((st, i) => {
       const subtype = 'stationsw' + i;
+      if (hiddenSt.has(st.name)) {
+        const old = accessory.getServiceById(Service.Switch, subtype);
+        if (old) accessory.removeService(old);
+        return null;
+      }
       let sw = accessory.getServiceById(Service.Switch, subtype);
       if (!sw) sw = accessory.addService(Service.Switch, st.name, subtype);
       sw.setCharacteristic(Characteristic.Name, st.name);
@@ -681,7 +696,7 @@ class StationGroup {
           setTimeout(() => sw.updateCharacteristic(Characteristic.On, false), 1000);
         });
       return { st, sw };
-    });
+    }).filter(Boolean);
   }
   async play(st) {
     const p = this.platform;
@@ -714,6 +729,9 @@ class DenonSoundMode {
     this.inputs = INPUTS.slice();
     this.stations = [];
     this.host = config.host;
+    // items switched off in the settings screen (they keep their place, so nothing else moves)
+    this.hiddenInputs = new Set(Array.isArray(config.hiddenInputs) ? config.hiddenInputs : []);
+    this.hiddenStations = new Set(Array.isArray(config.hiddenStations) ? config.hiddenStations : []);
 
     api.on('didFinishLaunching', () => this.start());
   }

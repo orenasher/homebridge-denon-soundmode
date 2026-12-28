@@ -690,6 +690,26 @@
         "title": "Auto-scan HEOS favorite stations",
         "type": "boolean",
         "default": true
+      },
+      "hiddenInputs": {
+        "title": "Hidden inputs",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "condition": {
+          "functionBody": "return false;"
+        }
+      },
+      "hiddenStations": {
+        "title": "Hidden stations",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "condition": {
+          "functionBody": "return false;"
+        }
       }
     }
   }

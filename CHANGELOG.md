@@ -1,5 +1,10 @@
 # Changelog · מה חדש
 
+## 1.9.0
+
+- 🔘 **Choose what to add, with switches** – the settings screen now starts with a list of all the inputs and HEOS favorite stations the plugin found, each with an on/off switch like on the iPhone. Switch off what you don't want in Apple Home, press Save and restart Homebridge. Switched-off items keep their place, so nothing else moves and your automations keep working. The list fills in once the plugin has run (after adding favorites in the HEOS app, restart Homebridge).
+- 🔘 **בוחרים מה להוסיף, עם מתגים** – מסך ההגדרות נפתח עכשיו ברשימה של כל הקלטים ותחנות המועדפים של HEOS שהפלאגין מצא, ולכל אחד מתג הפעלה וכיבוי כמו באייפון. מכבים מה שלא רוצים ב-Apple Home, לוחצים Save ומפעילים מחדש את Homebridge. פריט שכובה שומר על מקומו, כך ששום דבר אחר לא זז והאוטומציות ממשיכות לעבוד. הרשימה מתמלאת אחרי שהפלאגין רץ (אחרי הוספת מועדפים באפליקציית HEOS, הפעל מחדש את Homebridge).
+
 ## 1.8.0
 
 - 🎛️ **Ready-made sound mode groups with a settings screen** – new section "Ready-made sound mode groups": a switch for each group (**DENON MOVIE, MUSIC, GAME, PURE**), a switch for every sound mode inside it, a field to rename each one, and a name prefix (default `DENON`). The groups and their order are the same as the ones built by hand, so each mode keeps its fixed place and your automations are not affected when you turn modes off or rename them. If one of your own groups has the same name, yours is used and the ready-made one is skipped. The old `useTemplates` option still works.
