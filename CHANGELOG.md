@@ -1,5 +1,16 @@
 # Changelog · מה חדש
 
+## 1.12.0
+
+### What's new
+- **Ready-made sound mode groups now use iPhone-style switches.** In the settings screen, every group, every mode and All Zone Stereo is a switch, and you tap a name to rename it. The name prefix is a simple field. The old checkbox form for these groups is gone (your saved choices are kept).
+- Same idea as the lists of inputs, stations and sound modes: one clear list, one switch per item.
+
+### מה חדש
+- **קבוצות הצליל המוכנות עם מתגים בסגנון אייפון.** במסך ההגדרות כל קבוצה, כל מצב ו-All Zone Stereo הם מתג, ולחיצה על שם משנה אותו. קידומת השם היא שדה פשוט. הטופס הישן עם תיבות הסימון לקבוצות האלה הוסר (הבחירות ששמרת נשמרות).
+- אותו רעיון כמו ברשימות הקלטים, התחנות ומצבי הצליל: רשימה אחת ברורה, מתג אחד לכל פריט.
+
+
 ## 1.11.0
 
 ### What's new

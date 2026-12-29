@@ -634,6 +634,9 @@
               }
             }
           }
+        },
+        "condition": {
+          "functionBody": "return false;"
         }
       },
       "groups": {

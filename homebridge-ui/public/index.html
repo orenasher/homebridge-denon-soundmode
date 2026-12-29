@@ -46,6 +46,11 @@
   .oa-btn[disabled] { opacity: .6; cursor: wait; }
   .oa-badge { display: inline-block; background: #ff9f0a; color: #fff; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 1px 6px; margin: 0 6px; vertical-align: middle; }
   .oa-status { font-size: 13px; opacity: .9; }
+  .oa-name { background: transparent; border: 0; border-bottom: 1px dashed rgba(128,128,128,.55); color: inherit; font: inherit; width: 100%; padding: 2px 0; outline: none; }
+  .oa-name:focus { border-bottom-color: #0a84ff; }
+  .oa-grp { font-weight: 700; }
+  .oa-ind { padding-left: 22px; }
+  .oa-lab { flex: 1; min-width: 0; margin-right: 12px; }
 </style>
 <div class="oa-list" id="oa-list" style="display:none">
   <div class="oa-scan">
@@ -62,11 +67,75 @@
   <h4>🎚️ Sound modes the receiver reported · <bdi dir="rtl">מצבי צליל שהמקלט דיווח עליהם</bdi></h4>
   <div class="oa-hint" id="oa-md-hint"></div>
   <div id="oa-modes"></div>
+  <h4>🎛️ Ready-made sound mode groups · <bdi dir="rtl">קבוצות צליל מוכנות</bdi></h4>
+  <div class="oa-hint">Switch groups and modes on or off, and tap a name to rename it. Renaming a <b>group</b> creates a new tile and breaks its automations. Groups with the same name as your own groups are skipped. · <bdi dir="rtl">מדליקים ומכבים קבוצות ומצבים, ולחיצה על שם משנה אותו. שינוי שם של <b>קבוצה</b> יוצר אריח חדש ושובר את האוטומציות שלו. קבוצה בשם זהה לקבוצה שלך מדולגת.</bdi></div>
+  <div id="oa-tpl"></div>
   <div class="oa-hint" style="margin-top:8px">Press <b>Save</b> and restart Homebridge to apply. · <bdi dir="rtl">לחץ <b>Save</b> והפעל מחדש את Homebridge כדי להחיל.</bdi></div>
 </div>
 <script>
   (async () => {
     const KEYS = { inputs: 'hiddenInputs', stations: 'hiddenStations' };
+    function rowEdit(def, cur, on, onToggle, onRename, cls) {
+      const r = document.createElement('div'); r.className = 'oa-row' + (cls ? ' ' + cls : '');
+      const lab = document.createElement('div'); lab.className = 'oa-lab';
+      const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'oa-name'; inp.value = cur || def; inp.dir = 'auto';
+      inp.addEventListener('change', () => { const v = inp.value.trim(); if (!v) inp.value = def; onRename(v && v !== def ? v : undefined); });
+      lab.appendChild(inp);
+      const w = document.createElement('label'); w.className = 'oa-sw';
+      const c = document.createElement('input'); c.type = 'checkbox'; c.checked = on;
+      c.addEventListener('change', () => onToggle(c.checked));
+      w.appendChild(c); w.appendChild(document.createElement('span'));
+      r.appendChild(lab); r.appendChild(w);
+      return r;
+    }
+    async function setTpl(path, value) {
+      const cfg = await homebridge.getPluginConfig();
+      if (!cfg.length) cfg.push({ platform: 'DenonSoundMode', name: 'Denon Sound Modes' });
+      let o = cfg[0].templates;
+      if (!o || typeof o !== 'object') o = cfg[0].templates = {};
+      for (let i = 0; i < path.length - 1; i++) {
+        if (!o[path[i]] || typeof o[path[i]] !== 'object') o[path[i]] = {};
+        o = o[path[i]];
+      }
+      const last = path[path.length - 1];
+      if (value === undefined) delete o[last]; else o[last] = value;
+      await homebridge.updatePluginConfig(cfg);
+      homebridge.hideSchemaForm();
+      homebridge.showSchemaForm();
+    }
+    function renderTemplates(catalog, c0) {
+      const box = document.getElementById('oa-tpl');
+      box.textContent = '';
+      const tc = c0.templates || {};
+      const hasOwn = Array.isArray(c0.groups) && c0.groups.length > 0;
+      const masterOn = tc.enabled === true || (tc.enabled === undefined && !hasOwn && c0.useTemplates !== false);
+      const master = row('Add the ready-made groups to Apple Home · הוסף את הקבוצות המוכנות', masterOn, (v) => setTpl(['enabled'], v));
+      master.classList.add('oa-grp');
+      box.appendChild(master);
+      if (hasOwn && tc.enabled === undefined) {
+        const h = document.createElement('div'); h.className = 'oa-hint';
+        h.innerHTML = 'You have your own groups, so the ready-made ones are off until you switch this on. · <bdi dir="rtl">יש לך קבוצות משלך, ולכן הקבוצות המוכנות כבויות עד שתדליק.</bdi>';
+        box.appendChild(h);
+      }
+      const pre = document.createElement('div'); pre.className = 'oa-row';
+      const pl = document.createElement('div'); pl.className = 'oa-lab'; pl.textContent = 'Name prefix · קידומת שם'; pl.dir = 'auto';
+      const pi = document.createElement('input'); pi.type = 'text'; pi.className = 'oa-name'; pi.style.maxWidth = '140px';
+      pi.value = tc.prefix === undefined ? 'DENON' : tc.prefix;
+      pi.addEventListener('change', () => setTpl(['prefix'], pi.value.trim()));
+      pre.appendChild(pl); pre.appendChild(pi);
+      box.appendChild(pre);
+      catalog.forEach((t) => {
+        const g = tc[t.key] || {};
+        const gr = rowEdit(t.name, g.name, g.enabled !== false, (v) => setTpl([t.key, 'enabled'], v), (v) => setTpl([t.key, 'name'], v), 'oa-grp');
+        box.appendChild(gr);
+        t.modes.forEach((m) => {
+          const c = g[m.key] || {};
+          box.appendChild(rowEdit(m.name, c.name, c.enabled !== false, (v) => setTpl([t.key, m.key, 'enabled'], v), (v) => setTpl([t.key, m.key, 'name'], v), 'oa-ind'));
+        });
+        const a = g.azs || {};
+        box.appendChild(rowEdit('All Zone Stereo', a.name, a.enabled !== false, (v) => setTpl([t.key, 'azs', 'enabled'], v), (v) => setTpl([t.key, 'azs', 'name'], v), 'oa-ind'));
+      });
+    }
     async function setExtraMode(mode, add) {
       const cfg = await homebridge.getPluginConfig();
       if (!cfg.length) cfg.push({ platform: 'DenonSoundMode', name: 'Denon Sound Modes' });
@@ -144,6 +213,7 @@
       const data = await homebridge.request('/lists');
       render(data, hiddenIn, hiddenSt, new Set(), new Set());
       try { await renderModes(); } catch (e) { /* optional */ }
+      try { renderTemplates(data.templates || [], c0); } catch (e) { /* optional */ }
       document.getElementById('oa-list').style.display = '';
       const btn = document.getElementById('oa-scan-btn');
       const status = document.getElementById('oa-scan-status');
