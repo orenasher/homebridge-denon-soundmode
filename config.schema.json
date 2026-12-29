@@ -18,12 +18,16 @@
       "port": {
         "title": "Telnet port",
         "type": "integer",
-        "default": 23
+        "default": 23,
+        "minimum": 1,
+        "maximum": 65535
       },
       "pollInterval": {
         "title": "Poll interval (seconds)",
         "type": "integer",
-        "default": 5
+        "default": 5,
+        "minimum": 1,
+        "maximum": 3600
       },
       "volume": {
         "title": "Volume / power accessory",
@@ -39,8 +43,11 @@
             "default": "Denon Volume"
           },
           "limit": {
-            "title": "Maximum volume (raw receiver scale, e.g. 80)",
-            "type": "integer"
+            "title": "Maximum volume (raw receiver scale, 1-98). Also caps \"100%\" in Home",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 98,
+            "default": 50
           }
         }
       },

@@ -1,5 +1,12 @@
 # Changelog · מה חדש
 
+## 1.9.1
+
+- 🛡️ **Safer settings and a receiver that can't freeze the plugin** – a Telnet port outside 1-65535 no longer stops Homebridge (the settings now only accept 1-65535, and a bad value falls back to 23 with a warning). If the receiver cuts off an answer in the middle, or can't be found at startup, the plugin no longer waits forever: the switches are created anyway and it keeps searching or reconnecting in the background.
+- 🔊 **Volume lamp now always has a limit** – "all lights to 100%" in Home used to mean full volume. The volume lamp is now capped at **50** by default (the "Maximum volume" setting, 1-98, still lets you choose your own; an existing limit is kept).
+- 🛡️ **הגדרות בטוחות יותר ומקלט שלא יכול להקפיא את הפלאגין** – פורט Telnet מחוץ לטווח 1-65535 כבר לא עוצר את Homebridge (ההגדרות מקבלות רק 1-65535, וערך שגוי חוזר ל-23 עם אזהרה). אם המקלט קוטע תשובה באמצע, או שאי אפשר למצוא אותו בעלייה, הפלאגין כבר לא מחכה לנצח: המתגים נוצרים בכל זאת והוא ממשיך לחפש או להתחבר מחדש ברקע.
+- 🔊 **למנורת העוצמה יש עכשיו תמיד מגבלה** – "כל האורות ל-100%" ב-Home היה אומר עוצמה מלאה. מנורת העוצמה מוגבלת עכשיו כברירת מחדל ל-**50** (ההגדרה "Maximum volume", 1-98, עדיין מאפשרת לבחור ערך משלך; מגבלה קיימת נשמרת).
+
 ## 1.9.0
 
 - 🔘 **Choose what to add, with switches** – the settings screen now starts with a list of all the inputs and HEOS favorite stations the plugin found, each with an on/off switch like on the iPhone. Switch off what you don't want in Apple Home, press Save and restart Homebridge. Switched-off items keep their place, so nothing else moves and your automations keep working. The list fills in once the plugin has run (after adding favorites in the HEOS app, restart Homebridge).

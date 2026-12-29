@@ -8,6 +8,7 @@ const path = require('path');
 const PLUGIN = '@orenasher/homebridge-denon-soundmode';
 const PLATFORM = 'DenonSoundMode';
 const AZS = 'ALL ZONE STEREO';
+const DEFAULT_VOLUME_LIMIT = 50;
 
 const INPUTS = [
   { name: 'TV Audio', code: 'TV' },
@@ -53,7 +54,13 @@ function discoverReceivers(ms) {
 }
 
 function httpGet(host, port, p, ms, hops) {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolveRaw, rejectRaw) => {
+    let settled = false;
+    let hard = null;
+    const resolve = (v) => { if (!settled) { settled = true; clearTimeout(hard); resolveRaw(v); } };
+    const reject = (e) => { if (!settled) { settled = true; clearTimeout(hard); rejectRaw(e); } };
+    // hard stop: a receiver that stops answering in the middle can never block the plugin
+    hard = setTimeout(() => reject(new Error('timeout')), (ms || 5000) * 2 + 2000);
     const get = (mod, opts, left) => {
       const req = mod.get(opts, (res) => {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && left > 0) {
@@ -69,8 +76,11 @@ function httpGet(host, port, p, ms, hops) {
         if (res.statusCode !== 200) { res.resume(); reject(new Error('HTTP ' + res.statusCode)); return; }
         let d = '';
         res.setEncoding('utf8');
-        res.on('data', (c) => { d += c; });
+        res.on('data', (c) => { d += c; if (d.length > 2000000) { res.destroy(); reject(new Error('answer too long')); } });
         res.on('end', () => resolve(d));
+        res.on('aborted', () => reject(new Error('receiver cut the answer short')));
+        res.on('error', reject);
+        res.on('close', () => { if (!res.complete) reject(new Error('receiver cut the answer short')); });
       });
       req.on('timeout', () => req.destroy(new Error('timeout')));
       req.on('error', reject);
@@ -239,8 +249,13 @@ class Denon {
     return parseInt(digits, 10);
   }
   constructor(log, host, port, pollSec, callbacks) {
-    this.log = log; this.host = host; this.port = port;
-    this.pollSec = pollSec;
+    this.log = log; this.host = host;
+    // a bad number in the settings must never stop Homebridge
+    const p = Number(port);
+    if (Number.isInteger(p) && p >= 1 && p <= 65535) this.port = p;
+    else { this.port = 23; if (port !== undefined && port !== null && port !== '') log.warn('Telnet port "' + port + '" is not valid (1-65535); using 23.'); }
+    const ps = Number(pollSec);
+    this.pollSec = (Number.isFinite(ps) && ps >= 1 && ps <= 3600) ? ps : 5;
     this.onMode = callbacks.onMode;
     this.onPower = callbacks.onPower;
     this.onVolume = callbacks.onVolume;
@@ -261,7 +276,15 @@ class Denon {
     }, this.pollSec * 1000);
   }
   connect() {
-    const s = net.connect(this.port, this.host);
+    if (!this.host) { setTimeout(() => this.connect(), 5000); return; }
+    let s;
+    try {
+      s = net.connect(this.port, this.host);
+    } catch (e) {
+      this.log.error('Cannot connect to the receiver (' + e.message + '). Check the IP and port in the settings.');
+      setTimeout(() => this.connect(), 30000);
+      return;
+    }
     this.sock = s;
     this.buf = '';
     s.setKeepAlive(true, 10000);
@@ -275,6 +298,7 @@ class Denon {
       this.buf += d.toString('latin1');
       const parts = this.buf.split(/[\r\n]+/);
       this.buf = parts.pop();
+      if (this.buf.length > 65536) this.buf = '';
       for (const p of parts) this.handleLine(p);
     });
     s.on('error', (e) => this.log.debug('Telnet error: ' + e.message));
@@ -458,7 +482,9 @@ class VolumeAccessory {
     this.platform = platform;
     this.Characteristic = Characteristic;
     this.name = (cfg && cfg.name) || 'Denon Volume';
-    this.limit = (cfg && cfg.limit) || null;
+    // volume as a lamp has no natural ceiling ("all lights to 100%" would be full volume), so there is always a cap
+    const lim = Math.round(Number(cfg && cfg.limit));
+    this.limit = (Number.isFinite(lim) && lim >= 1) ? Math.min(lim, 98) : DEFAULT_VOLUME_LIMIT;
 
     const id = platform.api.hap.uuid.generate(PLUGIN + '-volume-' + this.name);
     const { accessory } = platform.getOrCreateAccessory(this.name, id);
@@ -497,7 +523,7 @@ class VolumeAccessory {
   }
   effectiveMax() {
     const real = this.platform.volumeMax || 98;
-    return this.limit ? Math.min(this.limit, real) : real;
+    return Math.min(this.limit, real);
   }
   percent() {
     const v = this.platform.volume;
@@ -762,31 +788,26 @@ class DenonSoundMode {
     } catch (e) { /* no cache yet */ }
 
     try {
-      let host = (config.host || '').trim();
+      let host = String(config.host || '').trim();
       if (!host) {
         this.log.info('No receiver IP set - searching the network for Denon receivers...');
-        for (;;) {
-          const list = await discoverReceivers(4000);
-          if (list.length) {
-            host = list[0];
-            this.log.info('Found Denon receiver(s): ' + list.join(', ') + ' - using ' + host);
-            if (list.length > 1) this.log.warn('More than one receiver found. Set "Receiver IP" to choose another one.');
-            break;
-          }
-          if (cache.host) {
-            host = cache.host;
-            this.log.warn('Search found nothing; using last known receiver ' + host);
-            break;
-          }
-          this.log.warn('No Denon receiver found yet; retrying in 30 seconds. (You can also set the IP manually.)');
-          await sleep(30000);
+        const list = await discoverReceivers(4000);
+        if (list.length) {
+          host = list[0];
+          this.log.info('Found Denon receiver(s): ' + list.join(', ') + ' - using ' + host);
+          if (list.length > 1) this.log.warn('More than one receiver found. Set "Receiver IP" to choose another one.');
+        } else if (cache.host) {
+          host = cache.host;
+          this.log.warn('Search found nothing; using last known receiver ' + host);
+        } else {
+          this.log.warn('No Denon receiver found yet. The switches are created anyway and the search continues in the background. (You can also set the IP manually.)');
         }
       }
-      this.host = host;
-      cache.host = host;
+      this.host = host || null;
+      if (host) cache.host = host;
 
       const extras = Array.isArray(cache.extraInputs) ? cache.extraInputs : [];
-      if (config.scanInputs !== false) {
+      if (host && config.scanInputs !== false) {
         try {
           const found = await fetchInputs(host);
           for (const f of found) {
@@ -802,7 +823,7 @@ class DenonSoundMode {
       cache.extraInputs = extras;
       this.inputs = INPUTS.concat(extras);
 
-      if (config.scanStations !== false) {
+      if (host && config.scanStations !== false) {
         try {
           const st = await fetchStations(host);
           if (st.length) {
@@ -909,5 +930,29 @@ class DenonSoundMode {
     });
     this.log.info('Developed and tested only on Denon AVR-X2400H; other models are untested.');
     this.denon.start();
+    if (!this.host) this.searchInBackground();
+  }
+
+  // no receiver yet: keep looking without blocking anything
+  async searchInBackground() {
+    for (;;) {
+      await sleep(30000);
+      try {
+        const list = await discoverReceivers(4000);
+        if (list.length) {
+          this.host = list[0];
+          this.denon.host = this.host;
+          this.log.info('Found Denon receiver: ' + this.host + ' - connecting. Restart Homebridge once to also scan its inputs and stations.');
+          try {
+            const cp = path.join(this.api.user.persistPath(), 'denon-soundmode-scan.json');
+            let c = {};
+            try { c = JSON.parse(fs.readFileSync(cp, 'utf8')); } catch (e) { /* none */ }
+            c.host = this.host;
+            fs.writeFileSync(cp, JSON.stringify(c));
+          } catch (e) { /* ignore */ }
+          return;
+        }
+      } catch (e) { /* try again */ }
+    }
   }
 }
