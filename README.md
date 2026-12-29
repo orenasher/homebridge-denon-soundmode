@@ -68,6 +68,7 @@ All off by default. In the settings open **Extras** and switch on what you want 
 
 - **Bass, treble, subwoofer:** lamp tiles, 50% = flat (0 dB). Bass and treble turn the receiver's tone control on when you change them.
 - **Sleep timer:** switches for 30, 60 and 90 minutes (change the list in the arrow panel). Turning a switch off cancels the timer.
+- **HEOS playback:** switches for Play / Pause, Next and Previous, and a Now playing switch (the song is also written to the log; Home has no official place to show a title).
 - **Home remote:** the arrow keys, OK, back and menu of the remote in Apple Home move through the receiver's menu on the TV.
 
 ## תוספות (1.19.0)
@@ -76,6 +77,7 @@ All off by default. In the settings open **Extras** and switch on what you want 
 
 - **בס, טרבל, סאבוופר:** אריחי מנורה, 50% = ישר (0 dB). שינוי בס או טרבל מדליק את בקרת הטון של המקלט.
 - **טיימר שינה:** מתגים ל-30, 60 ו-90 דקות (משנים את הרשימה בחץ). כיבוי מתג מבטל את הטיימר.
+- **ניגון HEOS:** מתגי הפעלה / השהיה, הבא והקודם, ומתג מה מתנגן עכשיו (השיר נרשם גם ביומן; ב-Home אין מקום רשמי להצגת שם).
 - **שלט ב-Home:** החצים, OK, חזרה ותפריט של השלט ב-Apple Home מנווטים בתפריט המקלט על הטלוויזיה.
 
 ## More receivers and other models (1.18.0)

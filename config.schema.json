@@ -1490,6 +1490,22 @@
             }
           }
         }
+      },
+      "playback": {
+        "title": "HEOS playback",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "title": "Add play / pause / next / previous and now playing",
+            "type": "boolean",
+            "default": false
+          },
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "default": "Denon Playback"
+          }
+        }
       }
     }
   },

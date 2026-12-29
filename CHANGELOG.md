@@ -1,5 +1,14 @@
 # Changelog · מה חדש
 
+## 1.20.0
+
+### What's new
+- **HEOS playback** (off by default; switch it on under **Extras**): switches for **Play / Pause**, **Next** and **Previous**, plus a **Now playing** switch. The song and artist are written to the Homebridge log and used as the switch name where Home refreshes it (Home has no official place to show a song title).
+
+### מה חדש
+- **ניגון HEOS** (כבוי כברירת מחדל; מדליקים תחת **Extras**): מתגי **הפעלה / השהיה**, **הבא** ו**הקודם**, ומתג **מה מתנגן עכשיו**. השיר והאמן נרשמים ביומן של Homebridge ומשמשים כשם המתג במקומות ש-Home מרענן (ב-Home אין מקום רשמי להצגת שם שיר).
+
+
 ## 1.19.0
 
 ### What's new

@@ -212,6 +212,10 @@
         setCfg(['sleep', 'minutes'], list.length ? Array.from(new Set(list)).slice(0, 8) : undefined);
       }));
       withPanel(sr, sp);
+      // HEOS playback (play/pause, next, previous, now playing)
+      const pb = c0.playback || {};
+      const pr = rowEdit('Denon Playback', pb.name, pb.enabled === true, (on) => setCfg(['playback', 'enabled'], on), (n) => setCfg(['playback', 'name'], n), 'oa-grp');
+      box.appendChild(pr);
       // remote keys
       const rr = row('📱 Home remote buttons (arrows, OK, back, menu) · כפתורי השלט ב-Home', amp.remote === true, (on) => setCfg(['amp', 'remote'], on ? true : undefined));
       box.appendChild(rr);

@@ -212,7 +212,7 @@ async function receiverInfo(host) {
   const r = await heos(host, 'player/get_players', 4000);
   const list = Array.isArray(r.payload) ? r.payload : [];
   const p = list.find((x) => x && x.ip === host) || list[0];
-  return p ? { model: p.model || '', version: p.version || '', name: p.name || '' } : null;
+  return p ? { model: p.model || '', version: p.version || '', name: p.name || '', pid: p.pid } : null;
 }
 
 // "Test connection": talks to the receiver the same way the plugin does and reports what answered
@@ -1040,6 +1040,92 @@ class SleepGroup {
   refresh() { for (const it of this.items) it.sv.updateCharacteristic(this.Characteristic.On, this.lastSet === it.m); }
 }
 
+// HEOS playback: play/pause, next, previous and the current song. Off unless you switch it on.
+// Home has no place to show a song title, so it is written to the log and (where Home refreshes it) used as the name of the "Now playing" switch.
+class PlaybackGroup {
+  constructor(platform, cfg) {
+    const { Service, Characteristic } = platform.api.hap;
+    this.platform = platform;
+    this.Characteristic = Characteristic;
+    this.name = (cfg && cfg.name) || 'Denon Playback';
+    this.pid = null;
+    this.state = null;
+    this.title = '';
+    const id = platform.api.hap.uuid.generate(PLUGIN + '-playback-' + this.name);
+    const { accessory } = platform.getOrCreateAccessory(this.name, id);
+    this.accessory = accessory;
+    const info = accessory.getService(Service.AccessoryInformation) || accessory.addService(Service.AccessoryInformation);
+    info.setCharacteristic(Characteristic.Manufacturer, 'Denon').setCharacteristic(Characteristic.Model, 'HEOS playback').setCharacteristic(Characteristic.SerialNumber, 'denon-playback');
+    const mk = (sub, label) => {
+      const sv = accessory.getServiceById(Service.Switch, sub) || accessory.addService(Service.Switch, label, sub);
+      sv.setCharacteristic(Characteristic.Name, label);
+      sv.addOptionalCharacteristic(Characteristic.ConfiguredName);
+      sv.setCharacteristic(Characteristic.ConfiguredName, label);
+      return sv;
+    };
+    this.playSw = mk('play', 'Play / Pause');
+    this.playSw.getCharacteristic(Characteristic.On)
+      .onGet(() => { platform.checkOnline(); return this.state === 'play'; })
+      .onSet(async (v) => {
+        platform.checkOnline();
+        await this.cmd('player/set_play_state?pid=' + this.pid + '&state=' + (v ? 'play' : 'pause'));
+        this.state = v ? 'play' : 'pause';
+        setTimeout(() => this.poll(), 1500);
+      });
+    const button = (sub, label, cmdName) => {
+      const sv = mk(sub, label);
+      sv.getCharacteristic(Characteristic.On)
+        .onGet(() => false)
+        .onSet(async (v) => {
+          if (v) { platform.checkOnline(); await this.cmd('player/' + cmdName + '?pid=' + this.pid); setTimeout(() => this.poll(), 1500); }
+          setTimeout(() => sv.updateCharacteristic(Characteristic.On, false), 500);
+        });
+      return sv;
+    };
+    this.nextSw = button('next', 'Next', 'play_next');
+    this.prevSw = button('prev', 'Previous', 'play_previous');
+    this.nowSw = mk('now', 'Now playing');
+    this.nowSw.getCharacteristic(Characteristic.On)
+      .onGet(() => this.state === 'play')
+      .onSet(() => setTimeout(() => this.refresh(), 300));
+  }
+  async cmd(c) {
+    if (this.pid == null) await this.findPid();
+    if (this.pid == null) throw new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
+    const full = c.replace('pid=null', 'pid=' + this.pid);
+    try { return await heos(this.platform.host, full, 5000); } catch (e) { this.platform.log.warn('HEOS playback command failed: ' + e.message); throw new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE); }
+  }
+  async findPid() {
+    try { const i = await receiverInfo(this.platform.host); if (i && i.pid != null) this.pid = i.pid; } catch (e) { this.platform.log.debug('HEOS player not found: ' + e.message); }
+  }
+  async poll() {
+    if (!this.platform.host || this.platform.power !== true) return;
+    try {
+      if (this.pid == null) await this.findPid();
+      if (this.pid == null) return;
+      const st = await heos(this.platform.host, 'player/get_play_state?pid=' + this.pid, 4000);
+      const m = String((st.heos && st.heos.message) || '').match(/state=(\w+)/);
+      this.state = m ? m[1] : this.state;
+      const np = await heos(this.platform.host, 'player/get_now_playing_media?pid=' + this.pid, 4000);
+      const p = np.payload || {};
+      const t = [p.song, p.artist].filter(Boolean).join(' - ');
+      if (t !== this.title) {
+        this.title = t;
+        if (t) this.platform.log.info('Now playing: ' + t);
+      }
+      this.refresh();
+    } catch (e) { this.platform.log.debug('HEOS poll: ' + e.message); }
+  }
+  refresh() {
+    const C = this.Characteristic;
+    this.playSw.updateCharacteristic(C.On, this.state === 'play');
+    this.nowSw.updateCharacteristic(C.On, this.state === 'play');
+    const label = this.title ? ('♪ ' + this.title).slice(0, 60) : 'Now playing';
+    this.nowSw.updateCharacteristic(C.Name, label);
+    this.nowSw.updateCharacteristic(C.ConfiguredName, label);
+  }
+}
+
 class InputSwitchGroup {
   constructor(platform, cfg) {
     const { Service, Characteristic } = platform.api.hap;
@@ -1373,6 +1459,7 @@ class ReceiverUnit {
     this.inputSwitchGroup = (config.amp && config.amp.enabled) ? new InputSwitchGroup(this, config.amp) : null;
     this.toneAccessory = (config.tone && config.tone.enabled === true) ? new ToneAccessory(this, config.tone) : null;
     this.sleepGroup = (config.sleep && config.sleep.enabled === true) ? new SleepGroup(this, config.sleep) : null;
+    this.playbackGroup = (config.playback && config.playback.enabled === true) ? new PlaybackGroup(this, config.playback) : null;
     this.stationGroup = this.stations.length ? new StationGroup(this, config.amp, this.stations) : null;
     if (this.televisionAccessory) {
       this.log.info('Publishing Denon Amp as a standalone (external) HomeKit accessory.');
@@ -1385,6 +1472,7 @@ class ReceiverUnit {
       this.inputSwitchGroup,
       this.toneAccessory,
       this.sleepGroup,
+      this.playbackGroup,
       this.stationGroup,
     ].filter(Boolean);
 
@@ -1442,6 +1530,10 @@ class ReceiverUnit {
     });
     if (this.toneAccessory) this.denon.extraPolls.push(...this.toneAccessory.items.map((i) => i.t.cmd + ' ?'));
     if (this.sleepGroup) this.denon.extraPolls.push('SLP?');
+    if (this.playbackGroup) {
+      setInterval(() => this.playbackGroup.poll(), 15000);
+      setTimeout(() => this.playbackGroup.poll(), 6000);
+    }
     this.detectModel();
     this.denon.start();
     if (!this.host) this.searchInBackground();
