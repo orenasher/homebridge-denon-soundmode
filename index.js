@@ -912,7 +912,28 @@ class DenonSoundMode {
       if (tg.length) this.log.info('Adding ready-made sound mode groups: ' + tg.map((g) => g.name).join(', '));
       groupCfgs.push(...tg);
     }
-    this.groups = groupCfgs.map((g) => new ModeGroup(this, g));
+    // a hand-edited config must never stop Homebridge: skip what is broken and say so
+    const seen = new Set();
+    this.groups = [];
+    groupCfgs.forEach((g, n) => {
+      if (!g || typeof g !== 'object' || typeof g.name !== 'string' || !g.name.trim()) {
+        this.log.warn('Group #' + (n + 1) + ' has no name - skipped. Give it a name in the settings.');
+        return;
+      }
+      if (seen.has(g.name)) {
+        this.log.warn('Group "' + g.name + '" appears more than once - the duplicate is skipped.');
+        return;
+      }
+      seen.add(g.name);
+      const modes = Array.isArray(g.modes) ? g.modes : [];
+      const good = modes.filter((m) => m && typeof m === 'object' && typeof m.name === 'string' && m.name.trim());
+      if (good.length !== modes.length) this.log.warn('Group "' + g.name + '": ' + (modes.length - good.length) + ' mode(s) without a name were skipped.');
+      try {
+        this.groups.push(new ModeGroup(this, Object.assign({}, g, { modes: good.length === modes.length ? modes : good })));
+      } catch (e) {
+        this.log.warn('Group "' + g.name + '" could not be created (' + e.message + ') - skipped.');
+      }
+    });
     this.volumeAccessory = (config.volume && config.volume.enabled) ? new VolumeAccessory(this, config.volume) : null;
     this.televisionAccessory = (config.amp && config.amp.enabled) ? new TelevisionAccessory(this, config.amp) : null;
     this.inputSwitchGroup = (config.amp && config.amp.enabled) ? new InputSwitchGroup(this, config.amp) : null;

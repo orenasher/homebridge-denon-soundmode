@@ -1,5 +1,10 @@
 # Changelog · מה חדש
 
+## 1.9.4
+
+- 🛡️ **A broken group in the config can't stop Homebridge any more** – a group without a name (for example after editing the config by hand) used to crash at every start. Now the plugin skips it, writes a clear warning to the log (`Group #2 has no name - skipped`), and carries on with everything else. The same goes for a duplicate group name and for modes without a name.
+- 🛡️ **קבוצה שבורה בקונפיג כבר לא עוצרת את Homebridge** – קבוצה בלי שם (למשל אחרי עריכה ידנית של הקונפיג) הייתה גורמת לקריסה בכל הפעלה. עכשיו הפלאגין מדלג עליה, כותב ביומן אזהרה ברורה (`Group #2 has no name - skipped`) וממשיך עם כל השאר. כך גם לגבי שם קבוצה כפול ומצבים בלי שם.
+
 ## 1.9.3
 
 - 🔍 **Faster, clearer input scan** – the Telnet input scan now finishes right away instead of waiting for a timeout, and the log always says what it found, for example `Input scan: the receiver reports 9 input(s), 0 new.` On the AVR-X2400H all the receiver's inputs are already in the built-in list, so "0 new" is normal.
