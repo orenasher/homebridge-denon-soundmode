@@ -19,7 +19,7 @@ class UiServer extends HomebridgePluginUiServer {
         inputs: builtIn.concat(Array.isArray(cache.extraInputs) ? cache.extraInputs : []),
         stations: Array.isArray(cache.stations) ? cache.stations : [],
         scanned: !!cache.host,
-        templates: (() => { try { return require('../index.js').TEMPLATES.map((t) => ({ key: t.key, name: t.name, modes: t.modes.map((m) => ({ key: m.key, name: m.name, command: m.command || '', match: m.match || '', stateless: !!m.stateless })) })); } catch (e) { return []; } })(),
+        templates: (() => { try { return require('../index.js').TEMPLATES.map((t) => ({ key: t.key, name: t.name, defaultOff: !!t.defaultOff, modes: t.modes.map((m) => ({ key: m.key, name: m.name, command: m.command || '', match: m.match || '', stateless: !!m.stateless })) })); } catch (e) { return []; } })(),
       };
     });
     // "Scan now": ask the receiver, remember what is new, give back the full lists
@@ -78,6 +78,16 @@ class UiServer extends HomebridgePluginUiServer {
     this.onRequest('/migrate', (payload) => {
       const mod = require('../index.js');
       return mod.planMigration(payload && payload.groups, payload && payload.templates);
+    });
+    // "Test connection": does the receiver answer, and which model is it
+    this.onRequest('/test', async (payload) => {
+      const mod = require('../index.js');
+      let host = String((payload && payload.host) || '').trim();
+      if (!host) {
+        try { host = (await mod.discoverReceivers(4000))[0] || ''; } catch (e) { /* ignore */ }
+      }
+      if (!host) return { ok: false, error: 'no-receiver' };
+      return mod.testReceiver(host, payload && payload.port);
     });
     this.ready();
   }

@@ -62,6 +62,18 @@ Homebridge plugin that exposes the sound modes (surround modes) of a Denon AVR a
 
 📢 שאלות, טיפים ועדכונים: ערוץ הוואטסאפ https://whatsapp.com/channel/0029VaLzt1m77qVO7DFHaY2M
 
+## More receivers and other models (1.18.0)
+
+- **Additional receivers:** in the settings open **Additional receivers**, add a **name** (unique, used as the prefix of every tile) and the receiver's **IP**. Each extra receiver gets its own sound mode groups, volume dimmer, amp tile, input switches and stations. Restart Homebridge after adding one. Your first receiver and its automations are not touched.
+- **Test connection:** the button in the settings shows what the receiver answers (Telnet and HEOS, including model and firmware).
+- **Other models:** Marantz and other Denon receivers use the same Telnet commands. The group **DENON ATMOS AURO** (Dolby Atmos, Auro-3D, Auro-2D Surround) is off by default; switch it on and correct a command in the ▾ panel if your model differs.
+
+## עוד מקלטים ודגמים אחרים (1.18.0)
+
+- **מקלטים נוספים:** בהגדרות פותחים **Additional receivers**, מוסיפים **שם** (ייחודי, משמש קידומת לכל האריחים) ו**כתובת IP** של המקלט. כל מקלט נוסף מקבל קבוצות צליל, דימר עוצמה, אריח מגבר, מתגי קלט ותחנות משלו. מפעילים מחדש את Homebridge אחרי ההוספה. המקלט הראשון והאוטומציות שלו לא משתנים.
+- **בדוק חיבור:** הכפתור בהגדרות מראה מה המקלט עונה (Telnet ו-HEOS, כולל דגם וקושחה).
+- **דגמים אחרים:** מקלטי Marantz ודגמי Denon אחרים משתמשים באותן פקודות Telnet. הקבוצה **DENON ATMOS AURO** (Dolby Atmos, Auro-3D, Auro-2D Surround) כבויה כברירת מחדל; מדליקים אותה ומתקנים פקודה בחץ ▾ אם הדגם שלך שונה.
+
 ## Tested hardware
 
 **Developed and tested only on a Denon AVR-X2400H.** Other Denon or Marantz receivers may report different mode names or use different commands, and are untested. Reports for other models are welcome.

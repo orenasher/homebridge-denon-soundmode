@@ -207,6 +207,53 @@ function heos(host, cmd, ms) {
   });
 }
 
+// model, firmware and name from HEOS (works on Denon and Marantz HEOS models)
+async function receiverInfo(host) {
+  const r = await heos(host, 'player/get_players', 4000);
+  const list = Array.isArray(r.payload) ? r.payload : [];
+  const p = list.find((x) => x && x.ip === host) || list[0];
+  return p ? { model: p.model || '', version: p.version || '', name: p.name || '' } : null;
+}
+
+// "Test connection": talks to the receiver the same way the plugin does and reports what answered
+function testTelnet(host, port) {
+  return new Promise((resolve) => {
+    const out = { ok: false, power: null, volume: null, mode: null, input: null };
+    let buf = '';
+    let s;
+    let finished = false;
+    const done = (err) => {
+      if (finished) return; finished = true;
+      try { s.destroy(); } catch (e) { /* ignore */ }
+      if (err) out.error = err.message;
+      resolve(out);
+    };
+    try { s = net.connect(port, host); } catch (e) { done(e); return; }
+    const t = setTimeout(() => done(out.ok ? null : new Error('no answer')), 3500);
+    s.on('error', (e) => { clearTimeout(t); done(e); });
+    s.on('connect', () => {
+      ['PW?', 'MV?', 'MS?', 'SI?'].forEach((c, i) => setTimeout(() => { try { s.write(c + '\r'); } catch (e) { /* ignore */ } }, i * 250));
+    });
+    s.on('data', (d) => {
+      buf += d.toString('utf8');
+      const lines = buf.split('\r'); buf = lines.pop();
+      for (const l of lines) {
+        out.ok = true;
+        if (/^PW/.test(l)) out.power = l.slice(2);
+        else if (/^MV\d/.test(l)) out.volume = l.slice(2);
+        else if (/^MS/.test(l)) out.mode = l.slice(2);
+        else if (/^SI/.test(l)) out.input = l.slice(2);
+      }
+      if (out.power && out.volume && out.mode && out.input) { clearTimeout(t); done(null); }
+    });
+  });
+}
+async function testReceiver(host, port) {
+  const res = { host, telnet: await testTelnet(host, Number(port) || 23), heos: null };
+  try { res.heos = await receiverInfo(host); } catch (e) { res.heosError = e.message; }
+  return res;
+}
+
 async function fetchStations(host) {
   const r = await heos(host, 'browse/browse?sid=1028');
   return (r.payload || []).filter((x) => x && x.name).map((x, i) => ({ name: x.name, preset: i + 1 }));
@@ -259,6 +306,12 @@ const TEMPLATES = [
     { key: 'direct', name: 'Direct', command: 'DIRECT' },
     { key: 'puredirect', name: 'Pure Direct', command: 'PURE DIRECT' },
     { key: 'auto', name: 'Auto', command: 'AUTO', stateless: true },
+  ] },
+  // other models: untested on the X2400H, so it is off until you switch it on; fix a command in the arrow panel if your model differs
+  { key: 'atmos', name: 'DENON ATMOS AURO', defaultOff: true, modes: [
+    { key: 'atmos', name: 'Dolby Atmos', command: 'DOLBY ATMOS', match: '^DOLBY ATMOS' },
+    { key: 'auro3d', name: 'Auro-3D', command: 'AURO3D', match: '^AURO-?3D' },
+    { key: 'auro2d', name: 'Auro-2D Surround', command: 'AURO2DSURR', match: '^AURO-?2D' },
   ] },
 ];
 
@@ -356,7 +409,7 @@ function buildTemplateGroups(tc, takenNames, log) {
   const out = [];
   for (const t of TEMPLATES) {
     const g = tc[t.key] || {};
-    if (g.enabled === false) continue;
+    if (t.defaultOff ? g.enabled !== true : g.enabled === false) continue;
     const name = (g.name && String(g.name).trim()) || t.name;
     if (takenNames.has(name)) {
       log.info('Ready-made group "' + name + '" skipped - you already have a group with that name.');
@@ -383,6 +436,79 @@ function buildTemplateGroups(tc, takenNames, log) {
   return out;
 }
 
+// One receiver is the normal case. Extra receivers ("receivers" list) each get their own set of tiles,
+// named after the receiver, so nothing of the first receiver changes.
+function slug(n) { return String(n).toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, '-').replace(/^-+|-+$/g, '') || 'receiver'; }
+function extraConfig(r) {
+  const n = String(r.name).trim();
+  const tc = { enabled: r.groups !== false, prefix: n };
+  for (const t of TEMPLATES) tc[t.key] = { name: n + ' ' + t.name.replace(/^DENON /, '') };
+  return {
+    host: String(r.host).trim(),
+    port: r.port,
+    pollInterval: r.pollInterval,
+    scanInputs: r.scanInputs,
+    scanStations: r.scanStations,
+    templates: tc,
+    groups: [],
+    volume: { enabled: r.volume !== false, name: n + ' Volume', limit: r.volumeLimit },
+    amp: { enabled: r.amp !== false, ampName: n, switchGroupName: n + ' Inputs', stationsGroupName: n + ' Stations' },
+  };
+}
+function prefixLog(log, name) {
+  const p = '[' + name + '] ';
+  const w = {};
+  for (const k of ['info', 'warn', 'error', 'debug']) w[k] = (m, ...a) => log[k](p + m, ...a);
+  return w;
+}
+
+class DenonSoundMode {
+  constructor(log, config, api) {
+    this.log = log;
+    this.api = api;
+    this.cached = new Map();
+    this.units = [new ReceiverUnit(this, log, config, api, {})];
+    const seen = new Set(['denon']);
+    (Array.isArray(config.receivers) ? config.receivers : []).forEach((r, i) => {
+      if (!r || typeof r !== 'object' || r.enabled === false) return;
+      const name = typeof r.name === 'string' ? r.name.trim() : '';
+      if (!name || !String(r.host || '').trim()) { log.warn('Extra receiver #' + (i + 1) + ' needs a name and an IP address - skipped.'); return; }
+      if (seen.has(name.toLowerCase())) { log.warn('Extra receiver "' + name + '": the name is already used by another receiver - skipped.'); return; }
+      seen.add(name.toLowerCase());
+      try {
+        this.units.push(new ReceiverUnit(this, prefixLog(log, name), extraConfig(r), api, { cacheName: 'denon-soundmode-scan-' + slug(name) + '.json' }));
+      } catch (e) { log.warn('Extra receiver "' + name + '" could not be set up (' + e.message + ') - skipped.'); }
+    });
+    api.on('didFinishLaunching', () => this.start());
+  }
+
+  configureAccessory(accessory) {
+    this.cached.set(accessory.UUID, accessory);
+  }
+
+  async start() {
+    await Promise.all(this.units.map(async (u) => {
+      try { await u.start(); } catch (e) { u.log.error('Could not start: ' + e.message); u.skippedAny = true; }
+    }));
+    const keep = new Set();
+    let skippedAny = false;
+    for (const u of this.units) {
+      if (u.keep) u.keep.forEach((k) => keep.add(k)); else skippedAny = true;
+      if (u.skippedAny) skippedAny = true;
+    }
+    const stale = [];
+    for (const [uuid, accessory] of this.cached) {
+      if (!keep.has(uuid)) stale.push(accessory);
+    }
+    if (stale.length && skippedAny) {
+      this.log.warn('Nothing was removed from Home because a group or receiver was skipped. Fix it in the settings and restart.');
+    } else if (stale.length) {
+      this.log.info('Removing ' + stale.length + ' stale accessory(ies): ' + stale.map((a) => a.displayName).join(', '));
+      this.api.unregisterPlatformAccessories(PLUGIN, PLATFORM, stale);
+    }
+  }
+}
+
 module.exports = (api) => {
   api.registerPlatform(PLUGIN, PLATFORM, DenonSoundMode);
 };
@@ -394,6 +520,9 @@ module.exports.scanReceiver = scanReceiver;
 module.exports.modeIsCovered = modeIsCovered;
 module.exports.buildExtraGroup = buildExtraGroup;
 module.exports.planMigration = planMigration;
+module.exports.testReceiver = testReceiver;
+module.exports.receiverInfo = receiverInfo;
+module.exports.extraConfig = extraConfig;
 
 class Denon {
   static parseVol(digits) {
@@ -911,8 +1040,10 @@ class StationGroup {
   }
 }
 
-class DenonSoundMode {
-  constructor(log, config, api) {
+class ReceiverUnit {
+  constructor(parent, log, config, api, opts) {
+    this.parent = parent;
+    this.cacheName = (opts && opts.cacheName) || 'denon-soundmode-scan.json';
     this.log = log;
     this.api = api;
     this.config = config;
@@ -922,7 +1053,7 @@ class DenonSoundMode {
     this.volumeMax = 98;
     this.muted = null;
     this.input = null;
-    this.cached = new Map();
+    this.cached = parent.cached;
     this.inputs = INPUTS.slice();
     this.stations = [];
     this.host = config.host;
@@ -932,11 +1063,6 @@ class DenonSoundMode {
     this.hiddenSwitchInputs = Array.isArray(config.hiddenSwitchInputs) ? new Set(config.hiddenSwitchInputs) : this.hiddenInputs;
     this.hiddenStations = new Set(Array.isArray(config.hiddenStations) ? config.hiddenStations : []);
 
-    api.on('didFinishLaunching', () => this.start());
-  }
-
-  configureAccessory(accessory) {
-    this.cached.set(accessory.UUID, accessory);
   }
 
   getOrCreateAccessory(name, uuid) {
@@ -956,7 +1082,7 @@ class DenonSoundMode {
     let cache = {};
     let cachePath = null;
     try {
-      cachePath = path.join(this.api.user.persistPath(), 'denon-soundmode-scan.json');
+      cachePath = path.join(this.api.user.persistPath(), this.cacheName);
       this.cachePath = cachePath;
       cache = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
     } catch (e) { /* no cache yet */ }
@@ -1139,16 +1265,9 @@ class DenonSoundMode {
       this.api.registerPlatformAccessories(PLUGIN, PLATFORM, toRegister);
     }
 
-    const stale = [];
-    for (const [uuid, accessory] of this.cached) {
-      if (!keep.has(uuid)) stale.push(accessory);
-    }
-    if (stale.length && skippedAny) {
-      this.log.warn('Nothing was removed from Home because a group was skipped. Fix the group in the settings and restart.');
-    } else if (stale.length) {
-      this.log.info('Removing ' + stale.length + ' stale accessory(ies): ' + stale.map((a) => a.displayName).join(', '));
-      this.api.unregisterPlatformAccessories(PLUGIN, PLATFORM, stale);
-    }
+    // the platform removes what no receiver keeps any more, once every receiver is set up
+    this.keep = keep;
+    this.skippedAny = skippedAny;
 
     this.denon = new Denon(this.log, this.host, config.port || 23, config.pollInterval || 5, {
       onMode: (mode) => {
@@ -1184,9 +1303,22 @@ class DenonSoundMode {
         if (this.inputSwitchGroup) this.inputSwitchGroup.refresh();
       },
     });
-    this.log.info('Developed and tested only on Denon AVR-X2400H; other models are untested.');
+    this.detectModel();
     this.denon.start();
     if (!this.host) this.searchInBackground();
+  }
+
+  // asks HEOS which model this is (Denon and Marantz HEOS models answer); only for the log and the settings screen
+  async detectModel() {
+    this.log.info('Developed and tested on a Denon AVR-X2400H; other models should work for the shared commands but are untested.');
+    if (!this.host) return;
+    try {
+      const info = await receiverInfo(this.host);
+      if (info && info.model) {
+        this.model = info.model;
+        this.log.info('Receiver: ' + info.model + (info.version ? ' (firmware ' + info.version + ')' : '') + (info.name ? ', HEOS name "' + info.name + '"' : ''));
+      }
+    } catch (e) { this.log.debug('Model lookup skipped: ' + e.message); }
   }
 
   // no receiver yet: keep looking without blocking anything
@@ -1200,7 +1332,7 @@ class DenonSoundMode {
           this.denon.host = this.host;
           this.log.info('Found Denon receiver: ' + this.host + ' - connecting. Restart Homebridge once to also scan its inputs and stations.');
           try {
-            const cp = path.join(this.api.user.persistPath(), 'denon-soundmode-scan.json');
+            const cp = path.join(this.api.user.persistPath(), this.cacheName);
             let c = {};
             try { c = JSON.parse(fs.readFileSync(cp, 'utf8')); } catch (e) { /* none */ }
             c.host = this.host;

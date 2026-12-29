@@ -1104,6 +1104,140 @@
                 }
               }
             }
+          },
+          "atmos": {
+            "title": "🔊 DENON ATMOS AURO group (other models, untested)",
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "title": "Show this group",
+                "type": "boolean",
+                "default": false
+              },
+              "name": {
+                "title": "Group name (tile name - changing it creates a new tile and breaks automations)",
+                "type": "string",
+                "default": "DENON ATMOS AURO"
+              },
+              "atmos": {
+                "title": "Dolby Atmos",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Dolby Atmos"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
+                  }
+                }
+              },
+              "auro3d": {
+                "title": "Auro-3D",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Auro-3D"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
+                  }
+                }
+              },
+              "auro2d": {
+                "title": "Auro-2D Surround",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "Auro-2D Surround"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
+                  }
+                }
+              },
+              "azs": {
+                "title": "All Zone Stereo",
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "title": "Show this switch",
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "name": {
+                    "title": "Switch name",
+                    "type": "string",
+                    "default": "All Zone Stereo"
+                  }
+                }
+              }
+            }
           }
         },
         "condition": {
@@ -1228,6 +1362,73 @@
         "condition": {
           "functionBody": "return false;"
         }
+      },
+      "receivers": {
+        "title": "Additional receivers",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "title": "Enabled",
+              "type": "boolean",
+              "default": true
+            },
+            "name": {
+              "title": "Name (used as the prefix of every tile, must be unique)",
+              "type": "string",
+              "placeholder": "Bedroom"
+            },
+            "host": {
+              "title": "Receiver IP address",
+              "type": "string",
+              "placeholder": "192.168.1.50"
+            },
+            "port": {
+              "title": "Telnet port",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "default": 23
+            },
+            "groups": {
+              "title": "Add the ready-made sound mode groups",
+              "type": "boolean",
+              "default": true
+            },
+            "volume": {
+              "title": "Add the volume dimmer",
+              "type": "boolean",
+              "default": true
+            },
+            "volumeLimit": {
+              "title": "Maximum volume (1-98)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 98,
+              "default": 50
+            },
+            "amp": {
+              "title": "Add the amp tile and input switches",
+              "type": "boolean",
+              "default": true
+            },
+            "scanInputs": {
+              "title": "Auto-scan inputs",
+              "type": "boolean",
+              "default": true
+            },
+            "scanStations": {
+              "title": "Auto-scan HEOS favorites",
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "required": [
+            "name",
+            "host"
+          ]
+        }
       }
     }
   },
@@ -1256,6 +1457,16 @@
       "expanded": false,
       "items": [
         "groups"
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Additional receivers (a second or third Denon/Marantz)",
+      "description": "Each receiver gets its own tiles, named after it. Your first receiver above is not changed. Restart Homebridge after adding one.",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "receivers"
       ]
     }
   ]

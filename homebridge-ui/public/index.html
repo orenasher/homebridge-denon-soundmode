@@ -64,6 +64,10 @@
     <button class="oa-btn" id="oa-scan-btn" type="button">🔍 Scan the receiver now · <bdi dir="rtl">סרוק את המקלט עכשיו</bdi></button>
     <span class="oa-status" id="oa-scan-status"></span>
   </div>
+  <div class="oa-scan">
+    <button class="oa-btn" id="oa-test-btn" type="button">🩺 Test connection · <bdi dir="rtl">בדוק חיבור</bdi></button>
+    <div class="oa-status" id="oa-test-status" style="width:100%"></div>
+  </div>
   <div class="oa-hint">The scan lists every input and HEOS favorite it finds. New ones are marked <b>NEW</b>; switch off what you do not want. · <bdi dir="rtl">הסריקה מציגה כל קלט ותחנת HEOS שנמצאו. החדשים מסומנים <b>NEW</b>; כבה את מה שלא רוצים.</bdi></div>
   <h4>📺 Inputs inside the amp tile · <bdi dir="rtl">קלטים בתוך אריח המגבר</bdi></h4>
   <div class="oa-hint">The input list of the amp (Television) tile in Apple Home. · <bdi dir="rtl">רשימת הקלטים בתוך אריח המגבר (הטלוויזיה) ב-Apple Home.</bdi></div>
@@ -221,7 +225,7 @@
       box.appendChild(pre);
       catalog.forEach((t) => {
         const g = tc[t.key] || {};
-        const gr = rowEdit(t.name, g.name, g.enabled !== false, (v) => setTpl([t.key, 'enabled'], v), (v) => setTpl([t.key, 'name'], v), 'oa-grp');
+        const gr = rowEdit(t.name, g.name, t.defaultOff ? g.enabled === true : g.enabled !== false, (v) => setTpl([t.key, 'enabled'], v), (v) => setTpl([t.key, 'name'], v), 'oa-grp');
         box.appendChild(gr);
         t.modes.forEach((m) => {
           const c = g[m.key] || {};
@@ -347,6 +351,26 @@
       try { renderVolume(c0); } catch (e) { /* optional */ }
       try { renderTemplates(data.templates || [], c0); } catch (e) { /* optional */ }
       document.getElementById('oa-list').style.display = '';
+      const tbtn = document.getElementById('oa-test-btn');
+      const tst = document.getElementById('oa-test-status');
+      tbtn.addEventListener('click', async () => {
+        tbtn.disabled = true; tst.textContent = 'Testing... · בודק...';
+        try {
+          const cur = (await homebridge.getPluginConfig())[0] || {};
+          const r = await homebridge.request('/test', { host: cur.host || '', port: cur.port || 23 });
+          if (r.error === 'no-receiver') {
+            tst.textContent = 'No receiver found. Enter its IP in the settings below. · לא נמצא מקלט. הזן את כתובת ה-IP בהגדרות למטה.';
+          } else {
+            const t = r.telnet || {};
+            const h = r.heos;
+            const lines = [];
+            lines.push((t.ok ? '✔' : '✖') + ' Telnet ' + r.host + (t.ok ? ': power ' + (t.power || '?') + ', volume ' + (t.volume || '?') + ', mode ' + (t.mode || '?') + ', input ' + (t.input || '?') : ': ' + (t.error || 'no answer')));
+            lines.push(h ? '✔ HEOS: ' + (h.model || '?') + (h.version ? ' · firmware ' + h.version : '') + (h.name ? ' · "' + h.name + '"' : '') : '✖ HEOS: ' + (r.heosError || 'no answer') + ' (only needed for stations and model name · נדרש רק לתחנות ולשם הדגם)');
+            tst.textContent = lines.join('\n'); tst.style.whiteSpace = 'pre-line';
+          }
+        } catch (e) { tst.textContent = '✖ ' + (e && e.message ? e.message : e); }
+        tbtn.disabled = false;
+      });
       const btn = document.getElementById('oa-scan-btn');
       const status = document.getElementById('oa-scan-status');
       btn.addEventListener('click', async () => {

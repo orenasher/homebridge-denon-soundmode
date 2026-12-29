@@ -1,5 +1,20 @@
 # Changelog · מה חדש
 
+## 1.18.0
+
+### What's new
+- **More than one receiver.** New section **Additional receivers** (under the settings, closed by default). Add a name and an IP and the plugin creates a full set of tiles for that receiver (sound mode groups, volume dimmer, amp tile, input switches, stations), all named after it. Your first receiver is not changed. Off unless you add one.
+- **Test connection** button: shows whether the receiver answers over Telnet (power, volume, mode, input) and over HEOS (model, firmware, name).
+- **Model in the log:** the plugin now logs the receiver model and firmware (from HEOS). Marantz and other Denon models use the same commands.
+- **New ready-made group "DENON ATMOS AURO"** for other models (Dolby Atmos, Auro-3D, Auro-2D Surround). It is **off by default** and untested on the X2400H; fix a command in the ▾ panel if your model differs.
+
+### מה חדש
+- **יותר ממקלט אחד.** חלק חדש **Additional receivers** (בהגדרות, סגור כברירת מחדל). מוסיפים שם וכתובת IP והפלאגין יוצר ערכת אריחים שלמה למקלט הזה (קבוצות צליל, דימר עוצמה, אריח מגבר, מתגי קלט, תחנות), כולם בשם המקלט. המקלט הראשון שלך לא משתנה. כבוי עד שמוסיפים מקלט.
+- **כפתור "בדוק חיבור":** מראה אם המקלט עונה ב-Telnet (הדלקה, עוצמה, מצב, קלט) וב-HEOS (דגם, קושחה, שם).
+- **הדגם ביומן:** הפלאגין רושם עכשיו את דגם המקלט והקושחה (מ-HEOS). Marantz ודגמי Denon אחרים משתמשים באותן פקודות.
+- **קבוצה מוכנה חדשה "DENON ATMOS AURO"** לדגמים אחרים (Dolby Atmos, Auro-3D, Auro-2D Surround). היא **כבויה כברירת מחדל** ולא נבדקה על X2400H; אם הפקודה שונה בדגם שלך, מתקנים אותה בחץ ▾.
+
+
 ## 1.17.0
 
 ### What's new
