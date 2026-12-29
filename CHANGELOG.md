@@ -1,5 +1,14 @@
 # Changelog · מה חדש
 
+## 1.15.1
+
+### What's new
+- **A pencil ✎ next to every name** in the ready-made groups, so it is clear that you can rename it. Tap the name or the pencil, type the new name and it is saved.
+
+### מה חדש
+- **עיפרון ✎ ליד כל שם** בקבוצות המוכנות, כדי שיהיה ברור שאפשר לשנות אותו. לוחצים על השם או על העיפרון, מקלידים שם חדש וזה נשמר.
+
+
 ## 1.15.0
 
 ### What's new
