@@ -38,7 +38,7 @@ Homebridge plugin that exposes the sound modes (surround modes) of a Denon AVR a
 2. **Connect the receiver.** Leave **host** empty to let the plugin find the Denon on your network, or type its IP address. Keep **port** 23.
 3. **Press "Scan the receiver now".** The plugin lists every input and HEOS favorite it found. Use the on/off switches to choose what appears in Apple Home. New items are marked **NEW**.
 4. **Turn on the ready-made sound groups.** Under **Ready-made groups** switch on **DENON MOVIE / MUSIC / GAME / PURE**, then switch on only the modes you want.
-5. **Rename and fine-tune.** Tap a name (or its ✎ pencil) to rename it. Tap the **▾** arrow under a mode to set the volume when it is selected, the command, the status regex or "Button without status". An empty field means the default.
+5. **Rename and fine-tune.** Tap a name (or its ✎ pencil) to rename it. Switch on the **Volume dimmer** if you want a lamp tile for volume (arrow ▾ for its name and maximum volume). Tap the **▾** arrow under a mode to set the volume when it is selected, the command, the status regex or "Button without status". An empty field means the default.
 6. **Save and restart Homebridge.** Add the new tiles to Apple Home if they do not appear by themselves.
 7. **Use them.** Tap a switch to change the sound mode. Use the volume lamp for volume and mute, the amp tile for power and inputs, and build automations from any switch.
 8. **Later:** press **Scan the receiver now** again to pick up new inputs and stations, and check **Sound modes the receiver reported** to add modes you used on the remote.
@@ -53,7 +53,7 @@ Homebridge plugin that exposes the sound modes (surround modes) of a Denon AVR a
 2. **מחברים את המקלט.** משאירים **host** ריק כדי שהפלאגין ימצא את ה-Denon ברשת, או מקלידים את כתובת ה-IP. משאירים **port** 23.
 3. **לוחצים "Scan the receiver now".** הפלאגין מציג כל קלט וכל מועדף HEOS שמצא. עם המתגים בוחרים מה יופיע ב-Apple Home. פריטים חדשים מסומנים **NEW**.
 4. **מפעילים את קבוצות הצליל המוכנות.** תחת **Ready-made groups** מדליקים את **DENON MOVIE / MUSIC / GAME / PURE**, ואז מדליקים רק את המצבים שרוצים.
-5. **משנים שם ומכווננים.** לוחצים על שם (או על העיפרון ✎) כדי לשנות אותו. לוחצים על החץ **▾** מתחת למצב כדי לקבוע עוצמה כשהמצב נבחר, פקודה, Status regex או "Button without status". שדה ריק משאיר את ברירת המחדל.
+5. **משנים שם ומכווננים.** לוחצים על שם (או על העיפרון ✎) כדי לשנות אותו. מדליקים את **Volume dimmer** אם רוצים אריח מנורה לעוצמה (חץ ▾ לשם ולעוצמה מרבית). לוחצים על החץ **▾** מתחת למצב כדי לקבוע עוצמה כשהמצב נבחר, פקודה, Status regex או "Button without status". שדה ריק משאיר את ברירת המחדל.
 6. **שומרים ומפעילים מחדש.** אם האריחים החדשים לא מופיעים לבד, מוסיפים אותם ב-Apple Home.
 7. **משתמשים.** לוחצים על מתג כדי להחליף מצב צליל. מנורת העוצמה שולטת בווליום ובהשתקה, אריח המגבר בהדלקה ובקלטים, ואפשר לבנות אוטומציות מכל מתג.
 8. **אחר כך:** לוחצים שוב **Scan the receiver now** כדי לקלוט קלטים ותחנות חדשים, ובודקים את **Sound modes the receiver reported** כדי להוסיף מצבים ששימשו מהשלט.

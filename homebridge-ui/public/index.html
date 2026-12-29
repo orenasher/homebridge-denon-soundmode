@@ -74,6 +74,9 @@
   <h4>🎚️ Sound modes the receiver reported · <bdi dir="rtl">מצבי צליל שהמקלט דיווח עליהם</bdi></h4>
   <div class="oa-hint" id="oa-md-hint"></div>
   <div id="oa-modes"></div>
+  <h4>🔊 Volume dimmer · <bdi dir="rtl">דימר עוצמה</bdi></h4>
+  <div class="oa-hint">Adds a lamp tile to Apple Home: brightness = volume, on/off = mute. Open the arrow ▾ to rename it or set the maximum volume (100% in Home equals this value). Renaming creates a new tile. · <bdi dir="rtl">מוסיף אריח מנורה ל-Apple Home: בהירות = עוצמה, הדלקה/כיבוי = השתקה. פתח את החץ ▾ כדי לשנות שם או להגביל עוצמה מרבית (100% ב-Home שווה לערך הזה). שינוי שם יוצר אריח חדש.</bdi></div>
+  <div id="oa-vol"></div>
   <h4>🎛️ Ready-made sound mode groups · <bdi dir="rtl">קבוצות צליל מוכנות</bdi></h4>
   <div class="oa-hint">Switch groups and modes on or off, tap a name or its pencil ✎ to rename it, and open the arrow ▾ under a mode for its volume (never above your maximum volume) and manual settings. Renaming a <b>group</b> creates a new tile and breaks its automations. Groups with the same name as your own groups are skipped. · <bdi dir="rtl">מדליקים ומכבים קבוצות ומצבים, לחיצה על שם או על העיפרון ✎ משנה אותו, ובחץ ▾ שליד כל מצב יש עוצמה (אף פעם לא מעל העוצמה המרבית שלך) והגדרות ידניות. שינוי שם של <b>קבוצה</b> יוצר אריח חדש ושובר את האוטומציות שלו. קבוצה בשם זהה לקבוצה שלך מדולגת.</bdi></div>
   <div id="oa-tpl"></div>
@@ -112,6 +115,41 @@
       await homebridge.updatePluginConfig(cfg);
       homebridge.hideSchemaForm();
       homebridge.showSchemaForm();
+    }
+    async function setVol(key, value) {
+      const cfg = await homebridge.getPluginConfig();
+      if (!cfg.length) cfg.push({ platform: 'DenonSoundMode', name: 'Denon Sound Modes' });
+      if (!cfg[0].volume || typeof cfg[0].volume !== 'object') cfg[0].volume = {};
+      if (value === undefined) delete cfg[0].volume[key]; else cfg[0].volume[key] = value;
+      await homebridge.updatePluginConfig(cfg);
+      homebridge.hideSchemaForm();
+      homebridge.showSchemaForm();
+    }
+    function renderVolume(c0) {
+      const box = document.getElementById('oa-vol');
+      box.textContent = '';
+      const v = c0.volume || {};
+      const r = rowEdit('Denon Volume', v.name, v.enabled === true, (on) => setVol('enabled', on), (n) => setVol('name', n), 'oa-grp');
+      const panel = document.createElement('div'); panel.className = 'oa-panel'; panel.style.display = 'none';
+      const f = document.createElement('div'); f.className = 'oa-sub';
+      const l = document.createElement('span'); l.textContent = '🔊 Maximum volume · עוצמה מרבית (1-98)'; l.dir = 'auto';
+      const inp = document.createElement('input'); inp.type = 'number'; inp.className = 'oa-num'; inp.min = '1'; inp.max = '98'; inp.step = '1'; inp.placeholder = '50';
+      if (v.limit !== undefined && v.limit !== null && v.limit !== '') inp.value = v.limit;
+      inp.addEventListener('change', () => {
+        const n = inp.value === '' ? undefined : Math.max(1, Math.min(98, Math.round(Number(inp.value))));
+        if (n !== undefined) inp.value = n;
+        setVol('limit', n);
+      });
+      f.appendChild(l); f.appendChild(inp); panel.appendChild(f);
+      const chev = document.createElement('button'); chev.type = 'button'; chev.className = 'oa-chev'; chev.textContent = '▾';
+      chev.title = 'Settings · הגדרות';
+      chev.addEventListener('click', () => {
+        const open = panel.style.display === 'none';
+        panel.style.display = open ? '' : 'none';
+        chev.textContent = open ? '▴' : '▾';
+      });
+      r.insertBefore(chev, r.children[1]);
+      box.appendChild(r); box.appendChild(panel);
     }
     function renderTemplates(catalog, c0) {
       const box = document.getElementById('oa-tpl');
@@ -297,6 +335,7 @@
       const data = await homebridge.request('/lists');
       render(data, hiddenIn, hiddenSt, new Set(), new Set());
       try { await renderModes(); } catch (e) { /* optional */ }
+      try { renderVolume(c0); } catch (e) { /* optional */ }
       try { renderTemplates(data.templates || [], c0); } catch (e) { /* optional */ }
       document.getElementById('oa-list').style.display = '';
       const btn = document.getElementById('oa-scan-btn');

@@ -1,5 +1,16 @@
 # Changelog · מה חדש
 
+## 1.16.0
+
+### What's new
+- **Volume dimmer is now an on/off switch** in the plugin's own settings section (like the other switches), instead of a checkbox further down.
+- **Arrow ▾ under it** opens the dimmer's settings: **Name** (tap the name or ✎) and **Maximum volume** (1-98; 100% in Home equals this value). Your existing settings are kept.
+
+### מה חדש
+- **דימר העוצמה הוא עכשיו מתג הדלקה/כיבוי** בחלק ההגדרות של הפלאגין (כמו שאר המתגים), במקום תיבת סימון בהמשך המסך.
+- **חץ ▾ מתחתיו** פותח את ההגדרות של הדימר: **שם** (לוחצים על השם או על ✎) ו**עוצמה מרבית** (1-98; 100% ב-Home שווה לערך הזה). ההגדרות הקיימות שלך נשמרות.
+
+
 ## 1.15.3
 
 ### What's new

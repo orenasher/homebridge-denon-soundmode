@@ -49,6 +49,9 @@
             "maximum": 98,
             "default": 50
           }
+        },
+        "condition": {
+          "functionBody": "return false;"
         }
       },
       "amp": {
@@ -1223,16 +1226,6 @@
     "host",
     "port",
     "pollInterval",
-    {
-      "type": "fieldset",
-      "title": "Volume accessory (dimmer)",
-      "description": "A lamp tile: brightness = volume, on/off = mute. 100% equals the maximum volume below.",
-      "items": [
-        "volume.enabled",
-        "volume.name",
-        "volume.limit"
-      ]
-    },
     {
       "type": "fieldset",
       "title": "Amp (Television + input switches)",
