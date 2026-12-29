@@ -1,5 +1,14 @@
 # Changelog · מה חדש
 
+## 1.15.2
+
+### What's new
+- **Step-by-step guide "How to use the plugin"** in the README (English, then Hebrew): install, connect, scan, ready-made groups, rename, per-mode settings, automations.
+
+### מה חדש
+- **מדריך צעד אחר צעד "איך משתמשים בפלאגין"** ב-README (אנגלית ואחריה עברית): התקנה, חיבור, סריקה, קבוצות מוכנות, שינוי שם, הגדרות לכל מצב ואוטומציות.
+
+
 ## 1.15.1
 
 ### What's new
