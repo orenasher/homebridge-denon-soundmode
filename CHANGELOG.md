@@ -1,5 +1,16 @@
 # Changelog · מה חדש
 
+## 1.10.0
+
+### What's new
+- **"Scan the receiver now" button in the settings screen.** Press it and the plugin asks the receiver for every input and every HEOS favorite and shows them in the lists with switches. New ones are marked **NEW**. Switch off what you do not want, press **Save** and restart Homebridge. No more waiting for a restart just to see what the receiver has.
+- If no IP is set, the button looks for the receiver on the network by itself.
+
+### מה חדש
+- **כפתור "סרוק את המקלט עכשיו" במסך ההגדרות.** לוחצים והפלאגין שואל את המקלט אילו קלטים ואילו מועדפי HEOS יש לו, ומציג אותם ברשימות עם מתגים. החדשים מסומנים **NEW**. מכבים מה שלא רוצים, לוחצים **Save** ומפעילים מחדש את Homebridge. אין יותר צורך להפעיל מחדש רק כדי לראות מה יש במקלט.
+- אם לא הוגדרה כתובת IP, הכפתור מחפש את המקלט ברשת בעצמו.
+
+
 ## 1.9.6
 
 ### What's new

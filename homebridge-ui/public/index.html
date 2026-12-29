@@ -41,8 +41,18 @@
   .oa-sw span:before { content: ""; position: absolute; width: 27px; height: 27px; left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
   .oa-sw input:checked + span { background: #34c759; }
   .oa-sw input:checked + span:before { transform: translateX(20px); }
+  .oa-scan { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 6px; }
+  .oa-btn { background: #0a84ff; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .oa-btn[disabled] { opacity: .6; cursor: wait; }
+  .oa-badge { display: inline-block; background: #ff9f0a; color: #fff; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 1px 6px; margin: 0 6px; vertical-align: middle; }
+  .oa-status { font-size: 13px; opacity: .9; }
 </style>
 <div class="oa-list" id="oa-list" style="display:none">
+  <div class="oa-scan">
+    <button class="oa-btn" id="oa-scan-btn" type="button">🔍 Scan the receiver now · <bdi dir="rtl">סרוק את המקלט עכשיו</bdi></button>
+    <span class="oa-status" id="oa-scan-status"></span>
+  </div>
+  <div class="oa-hint">The scan lists every input and HEOS favorite it finds. New ones are marked <b>NEW</b>; switch off what you do not want. · <bdi dir="rtl">הסריקה מציגה כל קלט ותחנת HEOS שנמצאו. החדשים מסומנים <b>NEW</b>; כבה את מה שלא רוצים.</bdi></div>
   <h4>🔌 Inputs · <bdi dir="rtl">קלטים</bdi></h4>
   <div class="oa-hint">Choose which inputs to add to Apple Home. · <bdi dir="rtl">בחר אילו קלטים יתווספו ל-Apple Home.</bdi></div>
   <div id="oa-inputs"></div>
@@ -54,9 +64,10 @@
 <script>
   (async () => {
     const KEYS = { inputs: 'hiddenInputs', stations: 'hiddenStations' };
-    function row(label, on, onChange) {
+    function row(label, on, onChange, isNew) {
       const r = document.createElement('div'); r.className = 'oa-row';
       const t = document.createElement('div'); t.textContent = label; t.dir = 'auto';
+      if (isNew) { const b = document.createElement('span'); b.className = 'oa-badge'; b.textContent = 'NEW'; t.appendChild(b); }
       const w = document.createElement('label'); w.className = 'oa-sw';
       const c = document.createElement('input'); c.type = 'checkbox'; c.checked = on;
       c.addEventListener('change', () => onChange(c.checked));
@@ -76,26 +87,52 @@
       homebridge.hideSchemaForm();
       homebridge.showSchemaForm();
     }
+    function render(data, hiddenIn, hiddenSt, newIn, newSt) {
+      const inDiv = document.getElementById('oa-inputs');
+      const stDiv = document.getElementById('oa-stations');
+      const hint = document.getElementById('oa-st-hint');
+      inDiv.textContent = ''; stDiv.textContent = '';
+      data.inputs.forEach((i) => inDiv.appendChild(row(i.name, !hiddenIn.has(i.code), (v) => setHidden('inputs', i.code, v), newIn.has(i.code))));
+      if (data.stations.length) {
+        hint.innerHTML = 'Your HEOS favorites. · <bdi dir="rtl">המועדפים שלך ב-HEOS.</bdi>';
+        data.stations.forEach((s) => stDiv.appendChild(row(s.name, !hiddenSt.has(s.name), (v) => setHidden('stations', s.name, v), newSt.has(s.name))));
+      } else {
+        hint.innerHTML = data.scanned
+          ? 'No favorites found. Add stations to Favorites in the HEOS app, then press Scan. · <bdi dir="rtl">לא נמצאו מועדפים. הוסף תחנות ל-Favorites באפליקציית HEOS ולחץ סרוק.</bdi>'
+          : 'Press <b>Scan the receiver now</b> to see your stations. · <bdi dir="rtl">לחץ <b>סרוק את המקלט עכשיו</b> כדי לראות את התחנות.</bdi>';
+      }
+    }
     try {
       const cfg = await homebridge.getPluginConfig();
       const c0 = cfg[0] || {};
       const hiddenIn = new Set(c0.hiddenInputs || []);
       const hiddenSt = new Set(c0.hiddenStations || []);
       const data = await homebridge.request('/lists');
-      const box = document.getElementById('oa-list');
-      const inDiv = document.getElementById('oa-inputs');
-      data.inputs.forEach((i) => inDiv.appendChild(row(i.name, !hiddenIn.has(i.code), (v) => setHidden('inputs', i.code, v))));
-      const stDiv = document.getElementById('oa-stations');
-      const hint = document.getElementById('oa-st-hint');
-      if (data.stations.length) {
-        hint.innerHTML = 'Your HEOS favorites. · <bdi dir="rtl">המועדפים שלך ב-HEOS.</bdi>';
-        data.stations.forEach((s) => stDiv.appendChild(row(s.name, !hiddenSt.has(s.name), (v) => setHidden('stations', s.name, v))));
-      } else {
-        hint.innerHTML = data.scanned
-          ? 'No favorites found. Add stations to Favorites in the HEOS app and restart Homebridge. · <bdi dir="rtl">לא נמצאו מועדפים. הוסף תחנות ל-Favorites באפליקציית HEOS והפעל מחדש את Homebridge.</bdi>'
-          : 'The list appears after the plugin has run once. Restart Homebridge, then open this screen again. · <bdi dir="rtl">הרשימה תופיע אחרי שהפלאגין רץ פעם אחת. הפעל מחדש את Homebridge ופתח שוב.</bdi>';
-      }
-      box.style.display = '';
+      render(data, hiddenIn, hiddenSt, new Set(), new Set());
+      document.getElementById('oa-list').style.display = '';
+      const btn = document.getElementById('oa-scan-btn');
+      const status = document.getElementById('oa-scan-status');
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        status.textContent = 'Scanning... · סורק...';
+        try {
+          const cur = await homebridge.getPluginConfig();
+          const c = cur[0] || {};
+          const r = await homebridge.request('/scan', { host: c.host || '', port: c.port || 23 });
+          if (r.error === 'no-receiver') {
+            status.textContent = 'No receiver found. Enter its IP in the settings below. · לא נמצא מקלט. הזן את כתובת ה-IP בהגדרות למטה.';
+          } else {
+            const hi = new Set(c.hiddenInputs || []);
+            const hs = new Set(c.hiddenStations || []);
+            render({ inputs: r.inputs, stations: r.stations, scanned: true }, hi, hs, new Set(r.newInputs), new Set(r.newStations));
+            const n = r.newInputs.length + r.newStations.length;
+            status.textContent = (r.ok ? ('✔ ' + r.host + ': ' + r.reported + ' inputs, ' + r.stations.length + ' stations, ' + n + ' new · ' + r.reported + ' קלטים, ' + r.stations.length + ' תחנות, ' + n + ' חדשים') : ('✖ ' + (r.errors || []).join('; ')));
+          }
+        } catch (e) {
+          status.textContent = '✖ ' + (e && e.message ? e.message : e);
+        }
+        btn.disabled = false;
+      });
     } catch (e) { /* the list is optional; the form below still works */ }
   })();
   // the regular settings form, right below

@@ -212,6 +212,15 @@ async function fetchStations(host) {
   return (r.payload || []).filter((x) => x && x.name).map((x, i) => ({ name: x.name, preset: i + 1 }));
 }
 
+// Asks the receiver what it has: every input it reports and the HEOS favorites.
+// Used by the "Scan now" button of the settings screen.
+async function scanReceiver(host, telnetPort) {
+  const out = { reported: [], stations: [], errors: [] };
+  try { out.reported = await fetchInputs(host, telnetPort); } catch (e) { out.errors.push('Inputs: ' + e.message); }
+  try { out.stations = await fetchStations(host); } catch (e) { out.errors.push('HEOS: ' + e.message); }
+  return out;
+}
+
 // Ready-made sound mode groups (templates). Same grouping, order and ids as the
 // hand-made groups: the position of a mode is its fixed slot (the HomeKit subtype),
 // so switching a mode on or off or renaming it never moves the other switches and
@@ -289,6 +298,8 @@ module.exports = (api) => {
 module.exports.TEMPLATES = TEMPLATES;
 module.exports.INPUTS = INPUTS;
 module.exports.buildTemplateGroups = buildTemplateGroups;
+module.exports.discoverReceivers = discoverReceivers;
+module.exports.scanReceiver = scanReceiver;
 
 class Denon {
   static parseVol(digits) {

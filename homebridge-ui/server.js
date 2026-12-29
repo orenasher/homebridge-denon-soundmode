@@ -21,6 +21,47 @@ class UiServer extends HomebridgePluginUiServer {
         scanned: !!cache.host,
       };
     });
+    // "Scan now": ask the receiver, remember what is new, give back the full lists
+    this.onRequest('/scan', async (payload) => {
+      const mod = require('../index.js');
+      const file = path.join(this.homebridgeStoragePath, 'persist', 'denon-soundmode-scan.json');
+      let cache = {};
+      try { cache = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { /* none yet */ }
+      let host = String((payload && payload.host) || '').trim();
+      if (!host) host = cache.host || '';
+      if (!host) {
+        try { host = (await mod.discoverReceivers(4000))[0] || ''; } catch (e) { /* ignore */ }
+      }
+      if (!host) return { ok: false, error: 'no-receiver' };
+      const port = Number(payload && payload.port) || 23;
+      const res = await mod.scanReceiver(host, port);
+      const extras = Array.isArray(cache.extraInputs) ? cache.extraInputs : [];
+      const newInputs = [];
+      for (const f of res.reported) {
+        if (!mod.INPUTS.some((i) => i.code === f.code) && !extras.some((i) => i.code === f.code)) {
+          extras.push(f); newInputs.push(f.code);
+        }
+      }
+      const oldStations = Array.isArray(cache.stations) ? cache.stations : [];
+      const newStations = res.stations.filter((st) => !oldStations.some((o) => o.name === st.name)).map((st) => st.name);
+      cache.host = host;
+      cache.extraInputs = extras;
+      if (res.stations.length) cache.stations = res.stations;
+      try {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, JSON.stringify(cache));
+      } catch (e) { res.errors.push('Could not save the result: ' + e.message); }
+      return {
+        ok: res.reported.length > 0 || res.stations.length > 0,
+        host,
+        errors: res.errors,
+        reported: res.reported.length,
+        inputs: mod.INPUTS.concat(extras),
+        stations: Array.isArray(cache.stations) ? cache.stations : [],
+        newInputs,
+        newStations,
+      };
+    });
     this.ready();
   }
 }
