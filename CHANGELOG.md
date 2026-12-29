@@ -1,5 +1,22 @@
 # Changelog · מה חדש
 
+## 1.9.5
+
+### What's new
+- **No more "stale" removal after a skipped group.** If a group in your settings is skipped (no name, duplicate or broken), nothing is removed from the Home app any more, so rooms and automations are safe. The log says what to fix.
+- **A skipped mode keeps its place.** A mode without a name no longer shifts the modes after it, so their automations keep choosing the same mode.
+- **"No Response" in Home when the receiver cannot be reached.** Instead of a stale state, Home shows "No Response", and one warning is written to the log (plus one line when the receiver is back).
+- **Removed modes disappear from your own groups too.** A mode you delete from one of your groups is now removed from the Home app, not only in the ready-made groups.
+- An empty (`null`) entry in `groups` no longer stops Homebridge when the ready-made groups are on.
+
+### מה חדש
+- **אין יותר מחיקה של אביזרים "ישנים" כשקבוצה דולגה.** אם קבוצה בהגדרות דולגה (בלי שם, כפולה או שבורה), שום דבר לא נמחק מאפליקציית הבית, כך שחדרים ואוטומציות נשארים בטוחים. ביומן כתוב מה לתקן.
+- **מצב שדולג שומר על המקום שלו.** מצב בלי שם כבר לא מזיז את המצבים שאחריו, ולכן האוטומציות שלהם ממשיכות לבחור באותו מצב.
+- **"אין תגובה" באפליקציית הבית כשאי אפשר להגיע למקלט.** במקום מצב ישן מוצג "אין תגובה", ונכתבת אזהרה אחת ביומן (ושורה אחת כשהמקלט חוזר).
+- **מצבים שהוסרו נעלמים גם מהקבוצות שלך.** מצב שמחקת מקבוצה משלך מוסר עכשיו מאפליקציית הבית, לא רק בקבוצות המוכנות.
+- רשומה ריקה (`null`) ב-`groups` כבר לא עוצרת את Homebridge כשהקבוצות המוכנות פעילות.
+
+
 ## 1.9.4
 
 - 🛡️ **A broken group in the config can't stop Homebridge any more** – a group without a name (for example after editing the config by hand) used to crash at every start. Now the plugin skips it, writes a clear warning to the log (`Group #2 has no name - skipped`), and carries on with everything else. The same goes for a duplicate group name and for modes without a name.

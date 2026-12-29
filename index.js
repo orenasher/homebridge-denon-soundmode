@@ -315,6 +315,7 @@ class Denon {
     this.sock = null; this.buf = '';
     this.current = ''; this.power = null; this.volume = null; this.maxVolume = 98;
     this.muted = null; this.input = null;
+    this.online = false; this.offlineWarned = false;
   }
   start() {
     this.connect();
@@ -340,6 +341,8 @@ class Denon {
     this.buf = '';
     s.setKeepAlive(true, 10000);
     s.on('connect', () => {
+      this.online = true;
+      if (this.offlineWarned) { this.offlineWarned = false; this.log.info('The receiver is reachable again.'); }
       this.log.info('Connected to receiver');
       setTimeout(() => {
         this.send('MS?'); this.send('PW?'); this.send('MV?'); this.send('MU?'); this.send('SI?');
@@ -354,7 +357,11 @@ class Denon {
     });
     s.on('error', (e) => this.log.debug('Telnet error: ' + e.message));
     s.on('close', () => {
-      if (this.sock === s) this.sock = null;
+      if (this.sock === s) { this.sock = null; this.online = false; }
+      if (!this.offlineWarned) {
+        this.offlineWarned = true;
+        this.log.warn('The receiver cannot be reached - Home shows "No Response" until it is back. Check that it is on the network and the IP is right.');
+      }
       setTimeout(() => this.connect(), 5000);
     });
   }
@@ -447,8 +454,8 @@ class ModeGroup {
     } else if (cfg.allZoneStereo) {
       this.items.push(this.makeItem({ name: 'All Zone Stereo' }, modes.length, 'azs'));
     }
-    if (cfg.template) {
-      // drop switches of modes that were turned off
+    if (cfg.template || !cfg.skippedModes) {
+      // drop switches of modes that were turned off or removed from the group
       const used = new Set(this.items.map((it) => it.subtype));
       for (const old of accessory.services.filter((x) => x.UUID === Service.Switch.UUID && /^sw\d+$/.test(x.subtype || '') && !used.has(x.subtype))) {
         accessory.removeService(old);
@@ -475,8 +482,8 @@ class ModeGroup {
     sw.setCharacteristic(Characteristic.ConfiguredName, shown);
     const item = { cfg: m, kind, subtype, command: m.command, stateless: !!m.stateless, match, sw };
     sw.getCharacteristic(Characteristic.On)
-      .onGet(() => this.isOn(item))
-      .onSet((v) => this.set(item, v));
+      .onGet(() => { this.platform.checkOnline(); return this.isOn(item); })
+      .onSet((v) => { this.platform.checkOnline(); this.set(item, v); });
     return item;
   }
   isOn(item) {
@@ -548,8 +555,9 @@ class VolumeAccessory {
 
     this.bulb = accessory.getService(Service.Lightbulb) || accessory.addService(Service.Lightbulb, this.name);
     this.bulb.getCharacteristic(Characteristic.On)
-      .onGet(() => this.isOn())
+      .onGet(() => { this.platform.checkOnline(); return this.isOn(); })
       .onSet((v) => {
+        this.platform.checkOnline();
         if (this.platform.power !== true) {
           this.platform.log.debug('Ignoring mute toggle: amp is off.');
           setTimeout(() => this.refresh(), 300);
@@ -559,8 +567,9 @@ class VolumeAccessory {
         this.platform.denon.setMute(!v);
       });
     this.bulb.getCharacteristic(Characteristic.Brightness)
-      .onGet(() => this.percent())
+      .onGet(() => { this.platform.checkOnline(); return this.percent(); })
       .onSet((v) => {
+        this.platform.checkOnline();
         if (this.platform.power !== true) {
           this.platform.log.debug('Ignoring volume change: amp is off.');
           setTimeout(() => this.refresh(), 300);
@@ -618,14 +627,16 @@ class TelevisionAccessory {
       Characteristic.SleepDiscoveryMode.ALWAYS_DISCOVERABLE
     );
     this.tv.getCharacteristic(Characteristic.Active)
-      .onGet(() => (this.platform.power ? 1 : 0))
+      .onGet(() => { this.platform.checkOnline(); return this.platform.power ? 1 : 0; })
       .onSet((v) => {
+        this.platform.checkOnline();
         this.platform.log.info('Setting power: ' + (v ? 'ON' : 'STANDBY'));
         this.platform.denon.setPower(!!v);
       });
     this.tv.getCharacteristic(Characteristic.ActiveIdentifier)
-      .onGet(() => this.currentIdentifier())
+      .onGet(() => { this.platform.checkOnline(); return this.currentIdentifier(); })
       .onSet((id2) => {
+        this.platform.checkOnline();
         const input = platform.inputs[id2 - 1];
         if (input) {
           this.platform.log.info('Setting input: ' + input.name);
@@ -695,8 +706,8 @@ class InputSwitchGroup {
       sw.setCharacteristic(Characteristic.ConfiguredName, inp.name);
       const item = { code: inp.code, sw };
       sw.getCharacteristic(Characteristic.On)
-        .onGet(() => this.isOn(item))
-        .onSet((v) => this.set(item, v));
+        .onGet(() => { this.platform.checkOnline(); return this.isOn(item); })
+        .onSet((v) => { this.platform.checkOnline(); this.set(item, v); });
       return item;
     }).filter(Boolean);
   }
@@ -769,6 +780,7 @@ class StationGroup {
       sw.getCharacteristic(Characteristic.On)
         .onGet(() => false)
         .onSet((v) => {
+          if (v) this.platform.checkOnline();
           if (v) this.play(st);
           setTimeout(() => sw.updateCharacteristic(Characteristic.On, false), 1000);
         });
@@ -898,40 +910,58 @@ class DenonSoundMode {
     this.setup();
   }
 
+  // Home shows "No Response" instead of a stale state when the receiver is not reachable
+  checkOnline() {
+    if (this.denon && this.denon.online) return;
+    const hap = this.api.hap;
+    throw new hap.HapStatusError(hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
+  }
+
   setup() {
     const config = this.config;
     const keep = new Set();
     const toRegister = [];
 
-    const groupCfgs = (config.groups || []).slice();
+    const groupCfgs = (Array.isArray(config.groups) ? config.groups : []).slice();
     const tc = config.templates || {};
     const useTemplates = tc.enabled === true || (tc.enabled === undefined && !groupCfgs.length && config.useTemplates !== false);
     if (useTemplates) {
-      const taken = new Set(groupCfgs.map((g) => g.name));
+      const taken = new Set(groupCfgs.filter((g) => g && typeof g === 'object').map((g) => g.name));
       const tg = buildTemplateGroups(tc, taken, this.log);
       if (tg.length) this.log.info('Adding ready-made sound mode groups: ' + tg.map((g) => g.name).join(', '));
       groupCfgs.push(...tg);
     }
     // a hand-edited config must never stop Homebridge: skip what is broken and say so
     const seen = new Set();
+    let skippedAny = false;
     this.groups = [];
     groupCfgs.forEach((g, n) => {
       if (!g || typeof g !== 'object' || typeof g.name !== 'string' || !g.name.trim()) {
         this.log.warn('Group #' + (n + 1) + ' has no name - skipped. Give it a name in the settings.');
+        skippedAny = true;
         return;
       }
       if (seen.has(g.name)) {
         this.log.warn('Group "' + g.name + '" appears more than once - the duplicate is skipped.');
+        skippedAny = true;
         return;
       }
       seen.add(g.name);
       const modes = Array.isArray(g.modes) ? g.modes : [];
-      const good = modes.filter((m) => m && typeof m === 'object' && typeof m.name === 'string' && m.name.trim());
-      if (good.length !== modes.length) this.log.warn('Group "' + g.name + '": ' + (modes.length - good.length) + ' mode(s) without a name were skipped.');
+      // a skipped mode keeps its place, so the modes after it keep their switch (and the automations that use it)
+      const good = [];
+      modes.forEach((m, i) => {
+        if (m && typeof m === 'object' && typeof m.name === 'string' && m.name.trim()) good.push(Object.assign({}, m, { slot: m.slot !== undefined ? m.slot : i }));
+      });
+      const skippedModes = good.length !== modes.length;
+      if (skippedModes) this.log.warn('Group "' + g.name + '": ' + (modes.length - good.length) + ' mode(s) without a name were skipped.');
       try {
-        this.groups.push(new ModeGroup(this, Object.assign({}, g, { modes: good.length === modes.length ? modes : good })));
+        const extra = { modes: good, skippedModes };
+        if (skippedModes && g.azsSlot === undefined && g.allZoneStereo) extra.azsSlot = modes.length;
+        this.groups.push(new ModeGroup(this, Object.assign({}, g, extra)));
       } catch (e) {
         this.log.warn('Group "' + g.name + '" could not be created (' + e.message + ') - skipped.');
+        skippedAny = true;
       }
     });
     this.volumeAccessory = (config.volume && config.volume.enabled) ? new VolumeAccessory(this, config.volume) : null;
@@ -965,7 +995,9 @@ class DenonSoundMode {
     for (const [uuid, accessory] of this.cached) {
       if (!keep.has(uuid)) stale.push(accessory);
     }
-    if (stale.length) {
+    if (stale.length && skippedAny) {
+      this.log.warn('Nothing was removed from Home because a group was skipped. Fix the group in the settings and restart.');
+    } else if (stale.length) {
       this.log.info('Removing ' + stale.length + ' stale accessory(ies): ' + stale.map((a) => a.displayName).join(', '));
       this.api.unregisterPlatformAccessories(PLUGIN, PLATFORM, stale);
     }
