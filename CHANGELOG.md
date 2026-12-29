@@ -1,5 +1,10 @@
 # Changelog · מה חדש
 
+## 1.9.3
+
+- 🔍 **Faster, clearer input scan** – the Telnet input scan now finishes right away instead of waiting for a timeout, and the log always says what it found, for example `Input scan: the receiver reports 9 input(s), 0 new.` On the AVR-X2400H all the receiver's inputs are already in the built-in list, so "0 new" is normal.
+- 🔍 **סריקת קלטים מהירה וברורה יותר** – סריקת הקלטים דרך Telnet מסתיימת מיד במקום לחכות לזמן קצוב, וביומן תמיד כתוב מה נמצא, למשל `Input scan: the receiver reports 9 input(s), 0 new.` ב-AVR-X2400H כל הקלטים של המקלט כבר ברשימה המובנית, ולכן "0 new" הוא תקין.
+
 ## 1.9.2
 
 - 🔍 **Input scan works even when the receiver's web page says 403** – if the receiver refuses the web request (HTTP 403 or 301), the plugin now asks for the inputs over Telnet, the same connection it already uses for everything else. Nothing changes in your existing switches; new inputs (Phono, Bluetooth, USB...) are only added at the end.

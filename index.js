@@ -137,8 +137,8 @@ function fetchInputsTelnet(host, port) {
       buf = parts.pop();
       for (const l of parts) {
         let m;
-        if (l.startsWith('SSFUNEND')) endFun = true;
-        else if (l.startsWith('SSSODEND')) endSod = true;
+        if (/^SSFUN\s*END/.test(l)) endFun = true;
+        else if (/^SSSOD\s*END/.test(l)) endSod = true;
         else if ((m = l.match(/^SSFUN(\S+)\s+(.+)$/))) {
           if (/^[A-Z0-9./]+$/.test(m[1])) names.push({ code: m[1], name: m[2].trim() });
         } else if ((m = l.match(/^SSSOD(\S+)\s+(USE|DEL)$/))) del[m[1]] = m[2];
@@ -861,12 +861,15 @@ class DenonSoundMode {
       if (host && config.scanInputs !== false) {
         try {
           const found = await fetchInputs(host, Number(config.port) || 23);
+          let added = 0;
           for (const f of found) {
             if (!INPUTS.some((i) => i.code === f.code) && !extras.some((i) => i.code === f.code)) {
               extras.push(f);
+              added++;
               this.log.info('New input found on the receiver: ' + f.name + ' (' + f.code + ')');
             }
           }
+          this.log.info('Input scan: the receiver reports ' + found.length + ' input(s), ' + added + ' new.');
         } catch (e) {
           this.log.warn('Input scan failed (' + e.message + '); using the built-in input list.');
         }
