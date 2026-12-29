@@ -1,5 +1,14 @@
 # Changelog · מה חדש
 
+## 1.20.1
+
+### What's new
+- **A short explanation under every Extras switch** (bass / treble / subwoofer, sleep timer, HEOS playback, Home remote) saying what it does.
+
+### מה חדש
+- **הסבר קצר מתחת לכל מתג בתוספות** (בס / טרבל / סאבוופר, טיימר שינה, ניגון HEOS, שלט ב-Home) שמסביר מה הוא עושה.
+
+
 ## 1.20.0
 
 ### What's new
