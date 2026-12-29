@@ -338,6 +338,7 @@ function planMigration(groups, templates) {
       if (i < modes.length) {
         c.enabled = true;
         if (modes[i].name && modes[i].name !== tm.name) c.name = modes[i].name; else delete c.name;
+        if (modes[i].volume !== undefined && modes[i].volume !== null && modes[i].volume !== '') c.volume = modes[i].volume;
       } else c.enabled = false;
       cur[tm.key] = c;
     });
@@ -365,7 +366,7 @@ function buildTemplateGroups(tc, takenNames, log) {
     t.modes.forEach((m, slot) => {
       const c = g[m.key] || {};
       if (c.enabled === false) return;
-      modes.push(Object.assign({}, m, { slot, name: (c.name && String(c.name).trim()) || m.name }));
+      modes.push(Object.assign({}, m, { slot, name: (c.name && String(c.name).trim()) || m.name, volume: c.volume }));
     });
     const a = g.azs || {};
     const cfg = { name, namePrefix: prefix, template: true, modes };
@@ -580,7 +581,9 @@ class ModeGroup {
     sw.setCharacteristic(Characteristic.Name, shown);
     sw.addOptionalCharacteristic(Characteristic.ConfiguredName);
     sw.setCharacteristic(Characteristic.ConfiguredName, shown);
-    const item = { cfg: m, kind, subtype, command: m.command, stateless: !!m.stateless, match, sw };
+    const vol = (m.volume === undefined || m.volume === null || m.volume === '') ? NaN : Number(m.volume);
+    const volume = Number.isFinite(vol) && vol >= 0 ? Math.min(vol, 98) : undefined;
+    const item = { cfg: m, kind, subtype, command: m.command, stateless: !!m.stateless, match, sw, volume };
     sw.getCharacteristic(Characteristic.On)
       .onGet(() => { this.platform.checkOnline(); return this.isOn(item); })
       .onSet((v) => { this.platform.checkOnline(); this.set(item, v); });
@@ -630,6 +633,7 @@ class ModeGroup {
       setTimeout(() => this.refresh(), 300);
       return;
     }
+    if (it.volume !== undefined && it.kind !== 'azs') setTimeout(() => this.platform.applyModeVolume(it), 700);
     setTimeout(() => this.refresh(), it.stateless ? 1000 : 5000);
   }
 }
@@ -1017,6 +1021,21 @@ class DenonSoundMode {
     if (this.denon && this.denon.online) return;
     const hap = this.api.hap;
     throw new hap.HapStatusError(hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
+  }
+
+  // the volume a sound mode asks for when it is selected; never above the volume limit
+  volumeCap() {
+    const v = this.config.volume || {};
+    const l = Number(v.limit);
+    const lim = (Number.isFinite(l) && l >= 1) ? Math.min(l, 98) : DEFAULT_VOLUME_LIMIT;
+    return Math.min(lim, this.volumeMax || 98);
+  }
+  applyModeVolume(it) {
+    if (this.power !== true) { this.log.debug('Not setting the volume of "' + it.cfg.name + '": the amp is off.'); return; }
+    const cap = this.volumeCap();
+    const raw = Math.min(it.volume, cap);
+    this.log.info('Setting volume for "' + it.cfg.name + '": ' + raw + (raw < it.volume ? ' (limit ' + cap + ')' : ''));
+    this.denon.setVolume(raw);
   }
 
   // keeps every sound mode the receiver reports, so the settings screen can offer the ones that are in no group

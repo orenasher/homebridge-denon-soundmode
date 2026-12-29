@@ -1,5 +1,18 @@
 # Changelog · מה חדש
 
+## 1.14.0
+
+### What's new
+- **A volume for each sound mode.** Under every mode in the ready-made groups there is now a **Volume when selected** field. When you switch to that mode, the plugin sets the receiver to that volume. Leave it empty to keep the volume as it is. It is only applied when the amp is on, and it never goes above your **Maximum volume** (the same safety limit as the volume lamp).
+- **Your own groups moved to a collapsed "Advanced" section.** The technical fields (Name, Command, Status regex) are no longer in your way. Your own groups still work exactly as before, and they have the same volume field.
+- The button that switches your own groups to the ready-made ones keeps any volume you set.
+
+### מה חדש
+- **עוצמה לכל מצב צליל.** מתחת לכל מצב בקבוצות המוכנות יש עכשיו שדה **עוצמה כשהמצב נבחר**. כשעוברים למצב הזה, הפלאגין מכוון את המקלט לעוצמה הזאת. משאירים ריק כדי לא לגעת בעוצמה. היא מוחלת רק כשהמגבר דלוק, ואף פעם לא עוברת את **העוצמה המרבית** שלך (אותה הגבלת בטיחות של מנורת הווליום).
+- **הקבוצות שהגדרת בעצמך עברו לחלק "Advanced" סגור.** השדות הטכניים (Name, Command, Status regex) כבר לא מפריעים. הקבוצות שלך ממשיכות לעבוד בדיוק כמו קודם, ויש בהן את אותו שדה עוצמה.
+- הכפתור שמחליף את הקבוצות שלך בקבוצות המוכנות שומר כל עוצמה שקבעת.
+
+
 ## 1.13.0
 
 ### What's new

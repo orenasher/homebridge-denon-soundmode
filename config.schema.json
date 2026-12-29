@@ -117,6 +117,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Stereo"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -133,6 +139,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Dolby Surround"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -149,6 +161,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "DTS Neural:X"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -165,6 +183,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "DTS Virtual:X"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -181,6 +205,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Multi Ch Stereo"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -197,6 +227,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Mono Movie"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -213,6 +249,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Virtual"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -261,6 +303,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Stereo"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -277,6 +325,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Dolby Surround"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -293,6 +347,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "DTS Neural:X"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -309,6 +369,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "DTS Virtual:X"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -325,6 +391,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Multi Ch Stereo"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -341,6 +413,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Rock Arena"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -357,6 +435,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Jazz Club"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -373,6 +457,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Matrix"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -389,6 +479,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Virtual"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -437,6 +533,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Stereo"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -453,6 +555,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Dolby Surround"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -469,6 +577,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "DTS Neural:X"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -485,6 +599,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "DTS Virtual:X"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -501,6 +621,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Multi Ch Stereo"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -517,6 +643,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Video Game"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -533,6 +665,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Virtual"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -581,6 +719,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Direct"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -597,6 +741,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Pure Direct"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -613,6 +763,12 @@
                     "title": "Switch name",
                     "type": "string",
                     "default": "Auto"
+                  },
+                  "volume": {
+                    "title": "Volume when selected",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 }
               },
@@ -678,6 +834,12 @@
                   "stateless": {
                     "title": "Button without status",
                     "type": "boolean"
+                  },
+                  "volume": {
+                    "title": "Volume when this mode is selected (0-98, empty = leave the volume alone; never above the maximum volume)",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 98
                   }
                 },
                 "required": [
@@ -743,5 +905,25 @@
         }
       }
     }
-  }
+  },
+  "layout": [
+    "name",
+    "host",
+    "port",
+    "pollInterval",
+    "volume",
+    "amp",
+    "scanInputs",
+    "scanStations",
+    {
+      "type": "fieldset",
+      "title": "Advanced: your own groups (Name, Command, Status regex)",
+      "description": "Only for sound modes that are not in the ready-made groups. Most people do not need this.",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "groups"
+      ]
+    }
+  ]
 }
