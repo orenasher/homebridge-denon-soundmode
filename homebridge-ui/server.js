@@ -62,6 +62,17 @@ class UiServer extends HomebridgePluginUiServer {
         newStations,
       };
     });
+    // sound modes the receiver reported (kept by the plugin), and whether a group already has each one
+    this.onRequest('/modes', (payload) => {
+      const mod = require('../index.js');
+      let cache = {};
+      try {
+        cache = JSON.parse(fs.readFileSync(path.join(this.homebridgeStoragePath, 'persist', 'denon-soundmode-scan.json'), 'utf8'));
+      } catch (e) { /* nothing seen yet */ }
+      const seen = Array.isArray(cache.seenModes) ? cache.seenModes : [];
+      const groups = payload && payload.groups;
+      return { modes: seen.map((m) => ({ mode: m, covered: mod.modeIsCovered(m, groups) })) };
+    });
     this.ready();
   }
 }

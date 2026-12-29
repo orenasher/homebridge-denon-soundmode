@@ -262,6 +262,42 @@ const TEMPLATES = [
   ] },
 ];
 
+// Sound modes the receiver reported that are not in any group yet can be added by the user
+// (settings screen). They go into one extra group, "<prefix> OTHER", each with a fixed slot.
+function modeIsCovered(mode, groups) {
+  if (mode === AZS) return true;
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const list = [];
+  for (const t of TEMPLATES) for (const m of t.modes) list.push(m);
+  for (const g of Array.isArray(groups) ? groups : []) {
+    if (g && Array.isArray(g.modes)) for (const m of g.modes) if (m && typeof m === 'object') list.push(m);
+  }
+  return list.some((m) => {
+    try {
+      if (m.match) return new RegExp(m.match).test(mode);
+      if (m.command) return new RegExp('^' + esc(String(m.command)) + '$').test(mode);
+    } catch (e) { /* bad regex in a hand-written group */ }
+    return false;
+  });
+}
+
+function buildExtraGroup(extra, prefix, takenNames, log) {
+  const modes = [];
+  const slots = new Set();
+  for (const m of Array.isArray(extra) ? extra : []) {
+    if (!m || typeof m !== 'object' || typeof m.command !== 'string' || !m.command.trim()) continue;
+    const slot = Number.isInteger(m.slot) && m.slot >= 0 && !slots.has(m.slot) ? m.slot : null;
+    if (slot === null) continue;
+    slots.add(slot);
+    modes.push({ name: (typeof m.name === 'string' && m.name.trim()) || m.command, command: m.command, slot });
+  }
+  if (!modes.length) return null;
+  const pre = prefix === undefined ? 'DENON' : String(prefix);
+  const name = (pre ? pre + ' ' : '') + 'OTHER';
+  if (takenNames.has(name)) { log.info('Group "' + name + '" skipped - you already have a group with that name.'); return null; }
+  return { name, namePrefix: pre, template: true, modes };
+}
+
 // Turns the "templates" settings into group configs. Skips a template whose
 // name is already used by one of your own groups (same HomeKit accessory).
 function buildTemplateGroups(tc, takenNames, log) {
@@ -300,6 +336,8 @@ module.exports.INPUTS = INPUTS;
 module.exports.buildTemplateGroups = buildTemplateGroups;
 module.exports.discoverReceivers = discoverReceivers;
 module.exports.scanReceiver = scanReceiver;
+module.exports.modeIsCovered = modeIsCovered;
+module.exports.buildExtraGroup = buildExtraGroup;
 
 class Denon {
   static parseVol(digits) {
@@ -858,8 +896,10 @@ class DenonSoundMode {
     let cachePath = null;
     try {
       cachePath = path.join(this.api.user.persistPath(), 'denon-soundmode-scan.json');
+      this.cachePath = cachePath;
       cache = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
     } catch (e) { /* no cache yet */ }
+    this.seenModes = new Set(Array.isArray(cache.seenModes) ? cache.seenModes : []);
 
     try {
       let host = String(config.host || '').trim();
@@ -928,6 +968,22 @@ class DenonSoundMode {
     throw new hap.HapStatusError(hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
   }
 
+  // keeps every sound mode the receiver reports, so the settings screen can offer the ones that are in no group
+  rememberMode(mode) {
+    try {
+      if (!mode || mode.length > 40 || mode === AZS || !this.cachePath) return;
+      if (!this.seenModes) this.seenModes = new Set();
+      if (this.seenModes.has(mode) || this.seenModes.size >= 80) return;
+      this.seenModes.add(mode);
+      let cache = {};
+      try { cache = JSON.parse(fs.readFileSync(this.cachePath, 'utf8')); } catch (e) { /* none yet */ }
+      const list = Array.isArray(cache.seenModes) ? cache.seenModes : [];
+      if (!list.includes(mode)) list.push(mode);
+      cache.seenModes = list.slice(0, 80);
+      fs.writeFileSync(this.cachePath, JSON.stringify(cache));
+    } catch (e) { this.log.debug('Could not save the sound mode list: ' + e.message); }
+  }
+
   setup() {
     const config = this.config;
     const keep = new Set();
@@ -941,6 +997,11 @@ class DenonSoundMode {
       const tg = buildTemplateGroups(tc, taken, this.log);
       if (tg.length) this.log.info('Adding ready-made sound mode groups: ' + tg.map((g) => g.name).join(', '));
       groupCfgs.push(...tg);
+    }
+    const extraGroup = buildExtraGroup(config.extraModes, tc.prefix, new Set(groupCfgs.filter((g) => g && typeof g === 'object').map((g) => g.name)), this.log);
+    if (extraGroup) {
+      this.log.info('Adding the sound modes you chose from the receiver report: ' + extraGroup.modes.map((m) => m.name).join(', '));
+      groupCfgs.push(extraGroup);
     }
     // a hand-edited config must never stop Homebridge: skip what is broken and say so
     const seen = new Set();
@@ -1015,6 +1076,7 @@ class DenonSoundMode {
 
     this.denon = new Denon(this.log, this.host, config.port || 23, config.pollInterval || 5, {
       onMode: (mode) => {
+        this.rememberMode(mode);
         if (mode !== this.mode) {
           this.mode = mode;
           this.log.info('Sound mode: ' + mode);

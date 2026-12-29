@@ -59,11 +59,45 @@
   <h4>📻 HEOS stations · <bdi dir="rtl">תחנות HEOS</bdi></h4>
   <div class="oa-hint" id="oa-st-hint"></div>
   <div id="oa-stations"></div>
+  <h4>🎚️ Sound modes the receiver reported · <bdi dir="rtl">מצבי צליל שהמקלט דיווח עליהם</bdi></h4>
+  <div class="oa-hint" id="oa-md-hint"></div>
+  <div id="oa-modes"></div>
   <div class="oa-hint" style="margin-top:8px">Press <b>Save</b> and restart Homebridge to apply. · <bdi dir="rtl">לחץ <b>Save</b> והפעל מחדש את Homebridge כדי להחיל.</bdi></div>
 </div>
 <script>
   (async () => {
     const KEYS = { inputs: 'hiddenInputs', stations: 'hiddenStations' };
+    async function setExtraMode(mode, add) {
+      const cfg = await homebridge.getPluginConfig();
+      if (!cfg.length) cfg.push({ platform: 'DenonSoundMode', name: 'Denon Sound Modes' });
+      const list = Array.isArray(cfg[0].extraModes) ? cfg[0].extraModes.slice() : [];
+      const i = list.findIndex((x) => x.command === mode);
+      if (add && i < 0) {
+        const slot = list.reduce((m, x) => Math.max(m, Number.isInteger(x.slot) ? x.slot : -1), -1) + 1;
+        list.push({ name: mode, command: mode, slot });
+      } else if (!add && i >= 0) {
+        list.splice(i, 1);
+      }
+      cfg[0].extraModes = list;
+      await homebridge.updatePluginConfig(cfg);
+      homebridge.hideSchemaForm();
+      homebridge.showSchemaForm();
+    }
+    async function renderModes() {
+      const cfg = await homebridge.getPluginConfig();
+      const c0 = cfg[0] || {};
+      const added = new Set((Array.isArray(c0.extraModes) ? c0.extraModes : []).map((x) => x.command));
+      const r = await homebridge.request('/modes', { groups: c0.groups || [] });
+      const box = document.getElementById('oa-modes');
+      const hint = document.getElementById('oa-md-hint');
+      box.textContent = '';
+      const rows = r.modes.filter((m) => !m.covered || added.has(m.mode));
+      added.forEach((a) => { if (!rows.some((m) => m.mode === a)) rows.push({ mode: a, covered: false }); });
+      const done = r.modes.filter((m) => m.covered && !added.has(m.mode)).length;
+      rows.forEach((m) => box.appendChild(row(m.mode, added.has(m.mode), (v) => setExtraMode(m.mode, v), !added.has(m.mode))));
+      hint.innerHTML = 'The receiver tells the plugin each time the sound mode changes (remote, Denon app, Home). Modes that are in no group show here; switch one on to add it. ' + (done ? done + ' already in a group.' : '') + (r.modes.length ? '' : ' Nothing yet - change the sound mode a few times.') +
+        ' · <bdi dir="rtl">המקלט מעדכן את הפלאגין בכל שינוי של מצב הצליל (שלט, אפליקציית Denon, הבית). מצבים שלא נמצאים באף קבוצה מופיעים כאן; הדלק מתג כדי להוסיף. ' + (done ? done + ' כבר בקבוצה.' : '') + (r.modes.length ? '' : ' עדיין אין כלום - שנה את מצב הצליל כמה פעמים.') + '</bdi>';
+    }
     function row(label, on, onChange, isNew) {
       const r = document.createElement('div'); r.className = 'oa-row';
       const t = document.createElement('div'); t.textContent = label; t.dir = 'auto';
@@ -109,6 +143,7 @@
       const hiddenSt = new Set(c0.hiddenStations || []);
       const data = await homebridge.request('/lists');
       render(data, hiddenIn, hiddenSt, new Set(), new Set());
+      try { await renderModes(); } catch (e) { /* optional */ }
       document.getElementById('oa-list').style.display = '';
       const btn = document.getElementById('oa-scan-btn');
       const status = document.getElementById('oa-scan-status');

@@ -1,5 +1,16 @@
 # Changelog · מה חדש
 
+## 1.11.0
+
+### What's new
+- **Sound modes the receiver reported.** The receiver cannot give a list of its sound modes, so the plugin now learns them: every time the sound mode changes (remote, Denon app or Home), the plugin remembers it. In the settings screen a new list shows the modes that are in no group yet, marked **NEW**, each with a switch. Switch one on to add it to an extra group (`DENON OTHER`), press **Save** and restart Homebridge.
+- Each added mode keeps a fixed place, so removing one never moves the others or breaks automations.
+
+### מה חדש
+- **מצבי צליל שהמקלט דיווח עליהם.** המקלט לא יכול למסור רשימה של מצבי הצליל שלו, ולכן הפלאגין עכשיו לומד אותם: בכל פעם שמצב הצליל משתנה (שלט, אפליקציית Denon או הבית), הפלאגין זוכר אותו. במסך ההגדרות יש רשימה חדשה של מצבים שעדיין לא נמצאים באף קבוצה, מסומנים **NEW**, ולכל אחד מתג. מדליקים מתג כדי להוסיף מצב לקבוצה נוספת (`DENON OTHER`), לוחצים **Save** ומפעילים מחדש את Homebridge.
+- לכל מצב שנוסף יש מקום קבוע, ולכן הסרה של מצב לא מזיזה את האחרים ולא שוברת אוטומציות.
+
+
 ## 1.10.0
 
 ### What's new

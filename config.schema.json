@@ -717,6 +717,27 @@
         "condition": {
           "functionBody": "return false;"
         }
+      },
+      "extraModes": {
+        "title": "Extra sound modes",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "command": {
+              "type": "string"
+            },
+            "slot": {
+              "type": "integer"
+            }
+          }
+        },
+        "condition": {
+          "functionBody": "return false;"
+        }
       }
     }
   }
