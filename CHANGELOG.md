@@ -1,5 +1,14 @@
 # Changelog · מה חדש
 
+## 1.15.3
+
+### What's new
+- **Fixed: the volume dimmer settings and the amp settings were missing** from the settings screen (only the titles showed). "Add volume accessory", its name and "Maximum volume", and the amp options are visible again.
+
+### מה חדש
+- **תיקון: ההגדרות של דימר הווליום ושל המגבר לא הופיעו** במסך ההגדרות (רק הכותרות). עכשיו רואים שוב את "Add volume accessory", את השם ואת "Maximum volume", ואת אפשרויות המגבר.
+
+
 ## 1.15.2
 
 ### What's new

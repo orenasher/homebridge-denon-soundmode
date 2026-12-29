@@ -1223,8 +1223,26 @@
     "host",
     "port",
     "pollInterval",
-    "volume",
-    "amp",
+    {
+      "type": "fieldset",
+      "title": "Volume accessory (dimmer)",
+      "description": "A lamp tile: brightness = volume, on/off = mute. 100% equals the maximum volume below.",
+      "items": [
+        "volume.enabled",
+        "volume.name",
+        "volume.limit"
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Amp (Television + input switches)",
+      "items": [
+        "amp.enabled",
+        "amp.ampName",
+        "amp.switchGroupName",
+        "amp.stationsGroupName"
+      ]
+    },
     "scanInputs",
     "scanStations",
     {
