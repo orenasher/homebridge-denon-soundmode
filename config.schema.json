@@ -76,6 +76,11 @@
             "title": "Stations switches group name",
             "type": "string",
             "default": "Denon Stations"
+          },
+          "remote": {
+            "title": "Use the Home remote buttons (arrows, OK, back, menu)",
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -1428,6 +1433,62 @@
             "name",
             "host"
           ]
+        }
+      },
+      "tone": {
+        "title": "Bass, treble and subwoofer",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "title": "Add bass / treble / subwoofer lamps",
+            "type": "boolean",
+            "default": false
+          },
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "default": "Denon Tone"
+          },
+          "bass": {
+            "title": "Bass",
+            "type": "boolean",
+            "default": true
+          },
+          "treble": {
+            "title": "Treble",
+            "type": "boolean",
+            "default": true
+          },
+          "sub": {
+            "title": "Subwoofer",
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "sleep": {
+        "title": "Sleep timer",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "title": "Add sleep timer switches",
+            "type": "boolean",
+            "default": false
+          },
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "default": "Denon Sleep"
+          },
+          "minutes": {
+            "title": "Minutes (1-120)",
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120
+            }
+          }
         }
       }
     }

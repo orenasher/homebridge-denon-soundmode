@@ -1,5 +1,20 @@
 # Changelog · מה חדש
 
+## 1.19.0
+
+### What's new
+All three are **off by default**; switch them on under **Extras** in the settings (arrow ▾ for the options).
+- **Bass, treble and subwoofer** as lamps in Apple Home (50% = flat). Choose which of the three to add and the name.
+- **Sleep timer:** one switch per time (default 30, 60 and 90 minutes; you can set your own list). Turning one off cancels the timer.
+- **Home remote buttons:** the arrows, OK, back and menu of the remote in Apple Home control the receiver's on-screen menu.
+
+### מה חדש
+שלושתן **כבויות כברירת מחדל**; מדליקים אותן תחת **Extras** בהגדרות (חץ ▾ לאפשרויות).
+- **בס, טרבל וסאבוופר** כמנורות ב-Apple Home (50% = ישר). בוחרים אילו מהשלושה להוסיף ואת השם.
+- **טיימר שינה:** מתג לכל זמן (ברירת מחדל 30, 60 ו-90 דקות; אפשר רשימה משלך). כיבוי מתג מבטל את הטיימר.
+- **כפתורי השלט ב-Home:** החצים, OK, חזרה ותפריט של השלט ב-Apple Home שולטים בתפריט שעל המסך של המקלט.
+
+
 ## 1.18.0
 
 ### What's new

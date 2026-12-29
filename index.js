@@ -546,6 +546,9 @@ class Denon {
     this.onVolume = callbacks.onVolume;
     this.onMute = callbacks.onMute;
     this.onInput = callbacks.onInput;
+    this.onTone = callbacks.onTone || (() => {});
+    this.onSleep = callbacks.onSleep || (() => {});
+    this.extraPolls = [];
     this.sock = null; this.buf = '';
     this.current = ''; this.power = null; this.volume = null; this.maxVolume = 98;
     this.muted = null; this.input = null;
@@ -559,6 +562,7 @@ class Denon {
       setTimeout(() => this.send('MV?'), 600);
       setTimeout(() => this.send('MU?'), 900);
       setTimeout(() => this.send('SI?'), 1200);
+      this.extraPolls.forEach((c, i) => setTimeout(() => this.send(c), 1500 + i * 300));
     }, this.pollSec * 1000);
   }
   connect() {
@@ -580,6 +584,7 @@ class Denon {
       this.log.info('Connected to receiver');
       setTimeout(() => {
         this.send('MS?'); this.send('PW?'); this.send('MV?'); this.send('MU?'); this.send('SI?');
+        this.extraPolls.forEach((c, i) => setTimeout(() => this.send(c), 300 + i * 300));
       }, 500);
     });
     s.on('data', (d) => {
@@ -618,6 +623,12 @@ class Denon {
     } else if (p.startsWith('MUON') || p.startsWith('MUOFF')) {
       const muted = p.startsWith('MUON');
       if (muted !== this.muted) { this.muted = muted; this.onMute(muted); }
+    } else if (/^PS(BAS|TRE|SWL)\s/.test(p)) {
+      const m = p.match(/^PS(BAS|TRE|SWL)\s+(\d{2,3})/);
+      if (m) this.onTone(m[1], parseInt(m[2], 10));
+    } else if (p.startsWith('SLP')) {
+      const m = p.match(/^SLP(\d{1,3})$/);
+      if (m) this.onSleep(parseInt(m[1], 10)); else if (p === 'SLPOFF') this.onSleep(null);
     } else if (p.startsWith('SI')) {
       const input = p.slice(2).trim();
       if (input && input !== this.input) { this.input = input; this.onInput(input); }
@@ -881,6 +892,19 @@ class TelevisionAccessory {
         }
       });
 
+    // remote buttons of the Home remote (arrows, OK, back, menu): only when switched on
+    if (cfg && cfg.remote === true) {
+      const KEYS = {};
+      const RK = Characteristic.RemoteKey;
+      KEYS[RK.ARROW_UP] = 'MNCUP'; KEYS[RK.ARROW_DOWN] = 'MNCDN'; KEYS[RK.ARROW_LEFT] = 'MNCLT'; KEYS[RK.ARROW_RIGHT] = 'MNCRT';
+      KEYS[RK.SELECT] = 'MNENT'; KEYS[RK.BACK] = 'MNRTN'; KEYS[RK.EXIT] = 'MNMEN OFF'; KEYS[RK.INFORMATION] = 'MNMEN ON';
+      this.tv.getCharacteristic(RK).onSet((k) => {
+        this.platform.checkOnline();
+        const c = KEYS[k];
+        if (c) { this.platform.log.debug('Remote key ' + k + ' -> ' + c); this.platform.denon.send(c); }
+      });
+    }
+
     const hiddenIn = platform.hiddenInputs;
     this.inputs = platform.inputs.map((inp, i) => {
       if (hiddenIn.has(inp.code)) return null;
@@ -908,6 +932,112 @@ class TelevisionAccessory {
     this.tv.updateCharacteristic(this.Characteristic.Active, this.platform.power ? 1 : 0);
     this.tv.updateCharacteristic(this.Characteristic.ActiveIdentifier, this.currentIdentifier());
   }
+}
+
+// Bass, treble and subwoofer level as lamps (50% = flat). Off unless you switch it on.
+const TONES = [
+  { key: 'BAS', id: 'bass', label: 'Bass', min: 40, max: 60, cmd: 'PSBAS', tone: true },
+  { key: 'TRE', id: 'treble', label: 'Treble', min: 40, max: 60, cmd: 'PSTRE', tone: true },
+  { key: 'SWL', id: 'sub', label: 'Subwoofer', min: 38, max: 62, cmd: 'PSSWL', tone: false },
+];
+class ToneAccessory {
+  constructor(platform, cfg) {
+    const { Service, Characteristic } = platform.api.hap;
+    this.platform = platform;
+    this.Characteristic = Characteristic;
+    this.name = (cfg && cfg.name) || 'Denon Tone';
+    this.values = {};
+    const id = platform.api.hap.uuid.generate(PLUGIN + '-tone-' + this.name);
+    const { accessory } = platform.getOrCreateAccessory(this.name, id);
+    this.accessory = accessory;
+    const info = accessory.getService(Service.AccessoryInformation) || accessory.addService(Service.AccessoryInformation);
+    info.setCharacteristic(Characteristic.Manufacturer, 'Denon').setCharacteristic(Characteristic.Model, 'Tone').setCharacteristic(Characteristic.SerialNumber, 'denon-tone');
+    this.items = [];
+    for (const t of TONES) {
+      if (cfg && cfg[t.id] === false) continue;
+      const label = this.name + ' ' + t.label;
+      const sv = accessory.getServiceById(Service.Lightbulb, t.id) || accessory.addService(Service.Lightbulb, label, t.id);
+      sv.setCharacteristic(Characteristic.Name, label);
+      sv.addOptionalCharacteristic(Characteristic.ConfiguredName);
+      sv.setCharacteristic(Characteristic.ConfiguredName, label);
+      const item = { t, sv };
+      sv.getCharacteristic(Characteristic.On)
+        .onGet(() => { platform.checkOnline(); return platform.power === true; })
+        .onSet(() => setTimeout(() => this.refresh(), 300));
+      sv.getCharacteristic(Characteristic.Brightness)
+        .onGet(() => { platform.checkOnline(); return this.percent(item); })
+        .onSet((v) => {
+          platform.checkOnline();
+          if (platform.power !== true) { setTimeout(() => this.refresh(), 300); return; }
+          const raw = t.min + Math.round((Math.max(0, Math.min(100, v)) / 100) * (t.max - t.min));
+          platform.log.info('Setting ' + t.label + ': ' + raw + ' (50 = flat)');
+          if (t.tone) platform.denon.send('PSTONE CTRL ON');
+          platform.denon.send(t.cmd + ' ' + raw);
+          this.values[t.key] = raw;
+          setTimeout(() => this.refresh(), 800);
+        });
+      this.items.push(item);
+    }
+    for (const sv of accessory.services.filter((x) => x.subtype && TONES.some((t) => t.id === x.subtype) && !this.items.some((i) => i.sv === x))) accessory.removeService(sv);
+  }
+  percent(item) {
+    const v = this.values[item.t.key];
+    if (v == null) return 50;
+    return Math.max(0, Math.min(100, Math.round(((v - item.t.min) / (item.t.max - item.t.min)) * 100)));
+  }
+  set(key, v) { this.values[key] = v; this.refresh(); }
+  refresh() {
+    for (const it of this.items) {
+      it.sv.updateCharacteristic(this.Characteristic.On, this.platform.power === true);
+      it.sv.updateCharacteristic(this.Characteristic.Brightness, this.percent(it));
+    }
+  }
+}
+
+// Sleep timer: one switch per time (default 30, 60, 90 minutes). Off unless you switch it on.
+class SleepGroup {
+  constructor(platform, cfg) {
+    const { Service, Characteristic } = platform.api.hap;
+    this.platform = platform;
+    this.Characteristic = Characteristic;
+    this.name = (cfg && cfg.name) || 'Denon Sleep';
+    this.lastSet = null;
+    const id = platform.api.hap.uuid.generate(PLUGIN + '-sleep-' + this.name);
+    const { accessory } = platform.getOrCreateAccessory(this.name, id);
+    this.accessory = accessory;
+    const info = accessory.getService(Service.AccessoryInformation) || accessory.addService(Service.AccessoryInformation);
+    info.setCharacteristic(Characteristic.Manufacturer, 'Denon').setCharacteristic(Characteristic.Model, 'Sleep timer').setCharacteristic(Characteristic.SerialNumber, 'denon-sleep');
+    let mins = (Array.isArray(cfg && cfg.minutes) ? cfg.minutes : [30, 60, 90]).map((m) => Math.round(Number(m))).filter((m) => m >= 1 && m <= 120);
+    if (!mins.length) mins = [30, 60, 90];
+    mins = Array.from(new Set(mins)).slice(0, 8);
+    this.items = mins.map((m) => {
+      const label = m + ' min';
+      const sv = accessory.getServiceById(Service.Switch, 'sleep' + m) || accessory.addService(Service.Switch, label, 'sleep' + m);
+      sv.setCharacteristic(Characteristic.Name, label);
+      sv.addOptionalCharacteristic(Characteristic.ConfiguredName);
+      sv.setCharacteristic(Characteristic.ConfiguredName, label);
+      const item = { m, sv };
+      sv.getCharacteristic(Characteristic.On)
+        .onGet(() => { platform.checkOnline(); return this.lastSet === m; })
+        .onSet((v) => {
+          platform.checkOnline();
+          if (v) {
+            platform.log.info('Sleep timer: ' + m + ' minutes');
+            platform.denon.send('SLP' + String(m).padStart(3, '0'));
+            this.lastSet = m;
+          } else {
+            platform.log.info('Sleep timer: off');
+            platform.denon.send('SLPOFF');
+            this.lastSet = null;
+          }
+          setTimeout(() => this.refresh(), 300);
+        });
+      return item;
+    });
+    for (const sv of accessory.services.filter((x) => x.subtype && /^sleep\d+$/.test(x.subtype) && !this.items.some((i) => i.sv === x))) accessory.removeService(sv);
+  }
+  report(v) { if (v === null) this.lastSet = null; this.refresh(); }
+  refresh() { for (const it of this.items) it.sv.updateCharacteristic(this.Characteristic.On, this.lastSet === it.m); }
 }
 
 class InputSwitchGroup {
@@ -1241,6 +1371,8 @@ class ReceiverUnit {
     this.volumeAccessory = (config.volume && config.volume.enabled) ? new VolumeAccessory(this, config.volume) : null;
     this.televisionAccessory = (config.amp && config.amp.enabled) ? new TelevisionAccessory(this, config.amp) : null;
     this.inputSwitchGroup = (config.amp && config.amp.enabled) ? new InputSwitchGroup(this, config.amp) : null;
+    this.toneAccessory = (config.tone && config.tone.enabled === true) ? new ToneAccessory(this, config.tone) : null;
+    this.sleepGroup = (config.sleep && config.sleep.enabled === true) ? new SleepGroup(this, config.sleep) : null;
     this.stationGroup = this.stations.length ? new StationGroup(this, config.amp, this.stations) : null;
     if (this.televisionAccessory) {
       this.log.info('Publishing Denon Amp as a standalone (external) HomeKit accessory.');
@@ -1251,6 +1383,8 @@ class ReceiverUnit {
       ...this.groups,
       this.volumeAccessory,
       this.inputSwitchGroup,
+      this.toneAccessory,
+      this.sleepGroup,
       this.stationGroup,
     ].filter(Boolean);
 
@@ -1285,6 +1419,7 @@ class ReceiverUnit {
         if (this.volumeAccessory) this.volumeAccessory.refresh();
         if (this.televisionAccessory) this.televisionAccessory.refresh();
         if (this.inputSwitchGroup) this.inputSwitchGroup.refresh();
+        if (this.toneAccessory) this.toneAccessory.refresh();
       },
       onVolume: (v, max) => {
         this.volume = v;
@@ -1302,7 +1437,11 @@ class ReceiverUnit {
         if (this.televisionAccessory) this.televisionAccessory.refresh();
         if (this.inputSwitchGroup) this.inputSwitchGroup.refresh();
       },
+      onTone: (key, v) => { if (this.toneAccessory) this.toneAccessory.set(key, v); },
+      onSleep: (v) => { if (this.sleepGroup) this.sleepGroup.report(v); },
     });
+    if (this.toneAccessory) this.denon.extraPolls.push(...this.toneAccessory.items.map((i) => i.t.cmd + ' ?'));
+    if (this.sleepGroup) this.denon.extraPolls.push('SLP?');
     this.detectModel();
     this.denon.start();
     if (!this.host) this.searchInBackground();

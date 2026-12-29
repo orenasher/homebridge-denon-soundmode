@@ -84,6 +84,9 @@
   <h4>🔊 Volume dimmer · <bdi dir="rtl">דימר עוצמה</bdi></h4>
   <div class="oa-hint">Adds a lamp tile to Apple Home: brightness = volume, on/off = mute. Open the arrow ▾ to rename it or set the maximum volume (100% in Home equals this value). Renaming creates a new tile. · <bdi dir="rtl">מוסיף אריח מנורה ל-Apple Home: בהירות = עוצמה, הדלקה/כיבוי = השתקה. פתח את החץ ▾ כדי לשנות שם או להגביל עוצמה מרבית (100% ב-Home שווה לערך הזה). שינוי שם יוצר אריח חדש.</bdi></div>
   <div id="oa-vol"></div>
+  <h4>✨ Extras · <bdi dir="rtl">תוספות</bdi></h4>
+  <div class="oa-hint">All off until you switch them on. Open the arrow ▾ for the options. · <bdi dir="rtl">הכול כבוי עד שמדליקים. פתח את החץ ▾ לאפשרויות.</bdi></div>
+  <div id="oa-extras"></div>
   <h4>🎛️ Ready-made sound mode groups · <bdi dir="rtl">קבוצות צליל מוכנות</bdi></h4>
   <div class="oa-hint">Switch groups and modes on or off, tap a name or its pencil ✎ to rename it, and open the arrow ▾ under a mode for its volume (never above your maximum volume) and manual settings. Renaming a <b>group</b> creates a new tile and breaks its automations. Groups with the same name as your own groups are skipped. · <bdi dir="rtl">מדליקים ומכבים קבוצות ומצבים, לחיצה על שם או על העיפרון ✎ משנה אותו, ובחץ ▾ שליד כל מצב יש עוצמה (אף פעם לא מעל העוצמה המרבית שלך) והגדרות ידניות. שינוי שם של <b>קבוצה</b> יוצר אריח חדש ושובר את האוטומציות שלו. קבוצה בשם זהה לקבוצה שלך מדולגת.</bdi></div>
   <div id="oa-tpl"></div>
@@ -157,6 +160,61 @@
       });
       r.insertBefore(chev, r.children[1]);
       box.appendChild(r); box.appendChild(panel);
+    }
+    async function setCfg(path, value) {
+      const cfg = await homebridge.getPluginConfig();
+      if (!cfg.length) cfg.push({ platform: 'DenonSoundMode', name: 'Denon Sound Modes' });
+      let o = cfg[0];
+      for (let i = 0; i < path.length - 1; i++) {
+        if (!o[path[i]] || typeof o[path[i]] !== 'object') o[path[i]] = {};
+        o = o[path[i]];
+      }
+      const last = path[path.length - 1];
+      if (value === undefined) delete o[last]; else o[last] = value;
+      await homebridge.updatePluginConfig(cfg);
+      homebridge.hideSchemaForm();
+      homebridge.showSchemaForm();
+    }
+    function renderExtras(c0) {
+      const box = document.getElementById('oa-extras');
+      box.textContent = '';
+      const tone = c0.tone || {}; const sleep = c0.sleep || {}; const amp = c0.amp || {};
+      const sub = (label, val, ph, onChange, kind) => {
+        const f = document.createElement('div'); f.className = 'oa-sub';
+        const l = document.createElement('span'); l.textContent = label; l.dir = 'auto';
+        const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'oa-name oa-fld'; inp.placeholder = ph || '';
+        if (val !== undefined && val !== null && val !== '') inp.value = val;
+        inp.addEventListener('change', () => onChange(inp));
+        f.appendChild(l); f.appendChild(inp);
+        return f;
+      };
+      const withPanel = (r, panel) => {
+        panel.className = 'oa-panel'; panel.style.display = 'none';
+        const chev = document.createElement('button'); chev.type = 'button'; chev.className = 'oa-chev'; chev.textContent = '▾';
+        chev.title = 'Settings · הגדרות';
+        chev.addEventListener('click', () => { const open = panel.style.display === 'none'; panel.style.display = open ? '' : 'none'; chev.textContent = open ? '▴' : '▾'; });
+        r.insertBefore(chev, r.children[1]);
+        box.appendChild(r); box.appendChild(panel);
+      };
+      // bass / treble / subwoofer
+      const tr = rowEdit('Denon Tone', tone.name, tone.enabled === true, (on) => setCfg(['tone', 'enabled'], on), (n) => setCfg(['tone', 'name'], n), 'oa-grp');
+      const tp = document.createElement('div');
+      [['bass', 'Bass · בס'], ['treble', 'Treble · טרבל'], ['sub', 'Subwoofer · סאבוופר']].forEach(([k, lab]) => {
+        const r = row(lab, tone[k] !== false, (v) => setCfg(['tone', k], v ? undefined : false));
+        r.classList.add('oa-sub2'); tp.appendChild(r);
+      });
+      withPanel(tr, tp);
+      // sleep timer
+      const sr = rowEdit('Denon Sleep', sleep.name, sleep.enabled === true, (on) => setCfg(['sleep', 'enabled'], on), (n) => setCfg(['sleep', 'name'], n), 'oa-grp');
+      const sp = document.createElement('div');
+      sp.appendChild(sub('Minutes (1-120, comma separated) · דקות', Array.isArray(sleep.minutes) ? sleep.minutes.join(', ') : '', '30, 60, 90', (inp) => {
+        const list = inp.value.split(/[ ,;]+/).map((x) => Math.round(Number(x))).filter((x) => x >= 1 && x <= 120);
+        setCfg(['sleep', 'minutes'], list.length ? Array.from(new Set(list)).slice(0, 8) : undefined);
+      }));
+      withPanel(sr, sp);
+      // remote keys
+      const rr = row('📱 Home remote buttons (arrows, OK, back, menu) · כפתורי השלט ב-Home', amp.remote === true, (on) => setCfg(['amp', 'remote'], on ? true : undefined));
+      box.appendChild(rr);
     }
     function renderTemplates(catalog, c0) {
       const box = document.getElementById('oa-tpl');
@@ -349,6 +407,7 @@
       render(data, hiddenIn, hiddenSt, new Set(), new Set(), hiddenSw0);
       try { await renderModes(); } catch (e) { /* optional */ }
       try { renderVolume(c0); } catch (e) { /* optional */ }
+      try { renderExtras(c0); } catch (e) { /* optional */ }
       try { renderTemplates(data.templates || [], c0); } catch (e) { /* optional */ }
       document.getElementById('oa-list').style.display = '';
       const tbtn = document.getElementById('oa-test-btn');

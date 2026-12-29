@@ -62,6 +62,22 @@ Homebridge plugin that exposes the sound modes (surround modes) of a Denon AVR a
 
 📢 שאלות, טיפים ועדכונים: ערוץ הוואטסאפ https://whatsapp.com/channel/0029VaLzt1m77qVO7DFHaY2M
 
+## Extras (1.19.0)
+
+All off by default. In the settings open **Extras** and switch on what you want (arrow ▾ for the options).
+
+- **Bass, treble, subwoofer:** lamp tiles, 50% = flat (0 dB). Bass and treble turn the receiver's tone control on when you change them.
+- **Sleep timer:** switches for 30, 60 and 90 minutes (change the list in the arrow panel). Turning a switch off cancels the timer.
+- **Home remote:** the arrow keys, OK, back and menu of the remote in Apple Home move through the receiver's menu on the TV.
+
+## תוספות (1.19.0)
+
+הכול כבוי כברירת מחדל. בהגדרות פותחים **Extras** ומדליקים מה שרוצים (חץ ▾ לאפשרויות).
+
+- **בס, טרבל, סאבוופר:** אריחי מנורה, 50% = ישר (0 dB). שינוי בס או טרבל מדליק את בקרת הטון של המקלט.
+- **טיימר שינה:** מתגים ל-30, 60 ו-90 דקות (משנים את הרשימה בחץ). כיבוי מתג מבטל את הטיימר.
+- **שלט ב-Home:** החצים, OK, חזרה ותפריט של השלט ב-Apple Home מנווטים בתפריט המקלט על הטלוויזיה.
+
 ## More receivers and other models (1.18.0)
 
 - **Additional receivers:** in the settings open **Additional receivers**, add a **name** (unique, used as the prefix of every tile) and the receiver's **IP**. Each extra receiver gets its own sound mode groups, volume dimmer, amp tile, input switches and stations. Restart Homebridge after adding one. Your first receiver and its automations are not touched.
