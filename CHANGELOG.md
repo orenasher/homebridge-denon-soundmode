@@ -1,5 +1,16 @@
 # Changelog · מה חדש
 
+## 1.9.6
+
+### What's new
+- **Certified by Homebridge.** The plugin passed the Homebridge review, and its "Certified by Homebridge" badge is now in the README. The plugin icon and the Donate heart show in the Homebridge UI.
+- Fixed the picture at the top of the README, which did not load on GitHub.
+
+### מה חדש
+- **Certified by Homebridge.** הפלאגין עבר את הבדיקה של Homebridge, ותג "Certified by Homebridge" נוסף ל-README. האייקון ולב התרומה מוצגים ב-Homebridge UI.
+- תוקנה התמונה בראש ה-README, שלא נטענה ב-GitHub.
+
+
 ## 1.9.5
 
 ### What's new
