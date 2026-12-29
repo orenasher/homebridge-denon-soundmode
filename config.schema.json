@@ -123,6 +123,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -145,6 +157,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -167,6 +191,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -189,6 +225,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -211,6 +259,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -233,6 +293,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -255,6 +327,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -309,6 +393,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -331,6 +427,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -353,6 +461,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -375,6 +495,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -397,6 +529,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -419,6 +563,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -441,6 +597,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -463,6 +631,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -485,6 +665,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -539,6 +731,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -561,6 +765,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -583,6 +799,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -605,6 +833,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -627,6 +867,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -649,6 +901,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -671,6 +935,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -725,6 +1001,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -747,6 +1035,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },
@@ -769,6 +1069,18 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 98
+                  },
+                  "command": {
+                    "title": "Command",
+                    "type": "string"
+                  },
+                  "match": {
+                    "title": "Status regex",
+                    "type": "string"
+                  },
+                  "stateless": {
+                    "title": "Button without status",
+                    "type": "boolean"
                   }
                 }
               },

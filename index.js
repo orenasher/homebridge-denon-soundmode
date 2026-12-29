@@ -366,7 +366,11 @@ function buildTemplateGroups(tc, takenNames, log) {
     t.modes.forEach((m, slot) => {
       const c = g[m.key] || {};
       if (c.enabled === false) return;
-      modes.push(Object.assign({}, m, { slot, name: (c.name && String(c.name).trim()) || m.name, volume: c.volume }));
+      const over = {};
+      if (typeof c.command === 'string' && c.command.trim()) over.command = c.command.trim();
+      if (typeof c.match === 'string' && c.match.trim()) over.match = c.match.trim();
+      if (typeof c.stateless === 'boolean') over.stateless = c.stateless;
+      modes.push(Object.assign({}, m, over, { slot, name: (c.name && String(c.name).trim()) || m.name, volume: c.volume }));
     });
     const a = g.azs || {};
     const cfg = { name, namePrefix: prefix, template: true, modes };

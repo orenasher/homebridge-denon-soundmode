@@ -19,7 +19,7 @@ class UiServer extends HomebridgePluginUiServer {
         inputs: builtIn.concat(Array.isArray(cache.extraInputs) ? cache.extraInputs : []),
         stations: Array.isArray(cache.stations) ? cache.stations : [],
         scanned: !!cache.host,
-        templates: (() => { try { return require('../index.js').TEMPLATES.map((t) => ({ key: t.key, name: t.name, modes: t.modes.map((m) => ({ key: m.key, name: m.name })) })); } catch (e) { return []; } })(),
+        templates: (() => { try { return require('../index.js').TEMPLATES.map((t) => ({ key: t.key, name: t.name, modes: t.modes.map((m) => ({ key: m.key, name: m.name, command: m.command || '', match: m.match || '', stateless: !!m.stateless })) })); } catch (e) { return []; } })(),
       };
     });
     // "Scan now": ask the receiver, remember what is new, give back the full lists

@@ -52,6 +52,10 @@
   .oa-ind { padding-left: 22px; }
   .oa-lab { flex: 1; min-width: 0; margin-right: 12px; }
   .oa-sub { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 9px 26px; border-bottom: 1px solid rgba(128,128,128,.3); font-size: 12.5px; opacity: .85; gap: 10px; }
+  .oa-chev { background: transparent; border: 0; color: #0a84ff; font-size: 20px; line-height: 1; padding: 4px 10px; cursor: pointer; flex: none; }
+  .oa-panel { margin: 0 0 6px 22px; padding-left: 6px; border-left: 2px solid rgba(10,132,255,.5); }
+  .oa-fld { max-width: 55%; text-align: right; }
+  .oa-sub2 { padding-left: 4px; font-size: 12.5px; }
   .oa-num { width: 64px; background: transparent; border: 0; border-bottom: 1px dashed rgba(128,128,128,.55); color: inherit; font: inherit; text-align: center; outline: none; }
 </style>
 <div class="oa-list" id="oa-list" style="display:none">
@@ -70,7 +74,7 @@
   <div class="oa-hint" id="oa-md-hint"></div>
   <div id="oa-modes"></div>
   <h4>🎛️ Ready-made sound mode groups · <bdi dir="rtl">קבוצות צליל מוכנות</bdi></h4>
-  <div class="oa-hint">Switch groups and modes on or off, tap a name to rename it, and optionally set the volume a mode switches to (never above your maximum volume). Renaming a <b>group</b> creates a new tile and breaks its automations. Groups with the same name as your own groups are skipped. · <bdi dir="rtl">מדליקים ומכבים קבוצות ומצבים, לחיצה על שם משנה אותו, ואפשר לקבוע עוצמה שהמצב עובר אליה (אף פעם לא מעל העוצמה המרבית שלך). שינוי שם של <b>קבוצה</b> יוצר אריח חדש ושובר את האוטומציות שלו. קבוצה בשם זהה לקבוצה שלך מדולגת.</bdi></div>
+  <div class="oa-hint">Switch groups and modes on or off, tap a name to rename it, and open the arrow ▾ under a mode for its volume (never above your maximum volume) and manual settings. Renaming a <b>group</b> creates a new tile and breaks its automations. Groups with the same name as your own groups are skipped. · <bdi dir="rtl">מדליקים ומכבים קבוצות ומצבים, לחיצה על שם משנה אותו, ובחץ ▾ שליד כל מצב יש עוצמה (אף פעם לא מעל העוצמה המרבית שלך) והגדרות ידניות. שינוי שם של <b>קבוצה</b> יוצר אריח חדש ושובר את האוטומציות שלו. קבוצה בשם זהה לקבוצה שלך מדולגת.</bdi></div>
   <div id="oa-tpl"></div>
   <div class="oa-hint" style="margin-top:8px">Press <b>Save</b> and restart Homebridge to apply. · <bdi dir="rtl">לחץ <b>Save</b> והפעל מחדש את Homebridge כדי להחיל.</bdi></div>
 </div>
@@ -177,17 +181,36 @@
         t.modes.forEach((m) => {
           const c = g[m.key] || {};
           box.appendChild(rowEdit(m.name, c.name, c.enabled !== false, (v) => setTpl([t.key, m.key, 'enabled'], v), (v) => setTpl([t.key, m.key, 'name'], v), 'oa-ind'));
-          const vr = document.createElement('div'); vr.className = 'oa-sub';
-          const vl = document.createElement('span'); vl.textContent = '🔊 Volume when selected · עוצמה כשהמצב נבחר';
-          const vi = document.createElement('input'); vi.type = 'number'; vi.min = '0'; vi.max = '98'; vi.step = '1'; vi.placeholder = '–'; vi.className = 'oa-num';
-          if (c.volume !== undefined && c.volume !== null && c.volume !== '') vi.value = c.volume;
-          vi.addEventListener('change', () => {
-            const n = vi.value === '' ? undefined : Math.max(0, Math.min(98, Number(vi.value)));
-            if (n !== undefined) vi.value = n;
+          const mrow = box.lastChild;
+          const panel = document.createElement('div'); panel.className = 'oa-panel'; panel.style.display = 'none';
+          const field = (label, val, ph, onChange, num) => {
+            const f = document.createElement('div'); f.className = 'oa-sub';
+            const l = document.createElement('span'); l.textContent = label; l.dir = 'auto';
+            const inp = document.createElement('input'); inp.type = num ? 'number' : 'text'; inp.className = num ? 'oa-num' : 'oa-name oa-fld'; inp.placeholder = ph || '–';
+            if (num) { inp.min = '0'; inp.max = '98'; inp.step = '1'; }
+            if (val !== undefined && val !== null && val !== '') inp.value = val;
+            inp.addEventListener('change', () => onChange(inp));
+            f.appendChild(l); f.appendChild(inp);
+            return f;
+          };
+          panel.appendChild(field('🔊 Volume when selected · עוצמה כשהמצב נבחר (0-98)', c.volume, '–', (inp) => {
+            const n = inp.value === '' ? undefined : Math.max(0, Math.min(98, Number(inp.value)));
+            if (n !== undefined) inp.value = n;
             setTpl([t.key, m.key, 'volume'], n);
+          }, true));
+          panel.appendChild(field('Command (after MS) · פקודה', c.command, m.command || 'status only', (inp) => setTpl([t.key, m.key, 'command'], inp.value.trim() || undefined)));
+          panel.appendChild(field('Status regex · ביטוי סטטוס', c.match, m.match || 'exact command', (inp) => setTpl([t.key, m.key, 'match'], inp.value.trim() || undefined)));
+          const sl = row('Button without status · כפתור בלי סטטוס', typeof c.stateless === 'boolean' ? c.stateless : !!m.stateless, (v) => setTpl([t.key, m.key, 'stateless'], v === !!m.stateless ? undefined : v));
+          sl.classList.add('oa-sub2'); panel.appendChild(sl);
+          const chev = document.createElement('button'); chev.type = 'button'; chev.className = 'oa-chev'; chev.textContent = '▾';
+          chev.title = 'Settings · הגדרות';
+          chev.addEventListener('click', () => {
+            const open = panel.style.display === 'none';
+            panel.style.display = open ? '' : 'none';
+            chev.textContent = open ? '▴' : '▾';
           });
-          vr.appendChild(vl); vr.appendChild(vi);
-          box.appendChild(vr);
+          mrow.insertBefore(chev, mrow.children[1]);
+          box.appendChild(panel);
         });
         const a = g.azs || {};
         box.appendChild(rowEdit('All Zone Stereo', a.name, a.enabled !== false, (v) => setTpl([t.key, 'azs', 'enabled'], v), (v) => setTpl([t.key, 'azs', 'name'], v), 'oa-ind'));

@@ -1,5 +1,16 @@
 # Changelog · מה חדש
 
+## 1.15.0
+
+### What's new
+- **An arrow under each switch for its own settings.** Next to every sound mode in the ready-made groups there is now a **▾** arrow. Open it to set the volume of that mode and, if you need to, its manual settings: **Command**, **Status regex** and **Button without status**. Leave a field empty to use the default. Changing them never moves the switch, so automations keep working.
+- That means you no longer need your own groups to change how a single mode works.
+
+### מה חדש
+- **חץ מתחת לכל מתג עם ההגדרות שלו.** ליד כל מצב צליל בקבוצות המוכנות יש עכשיו חץ **▾**. פותחים אותו כדי לקבוע את העוצמה של המצב ואם צריך גם את ההגדרות הידניות שלו: **Command**, **Status regex** ו-**Button without status**. משאירים שדה ריק כדי להשתמש בברירת המחדל. שינוי בהם לא מזיז את המתג, ולכן האוטומציות ממשיכות לעבוד.
+- כך כבר אין צורך בקבוצות משלך כדי לשנות איך מצב בודד עובד.
+
+
 ## 1.14.0
 
 ### What's new
