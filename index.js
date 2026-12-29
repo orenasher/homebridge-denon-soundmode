@@ -298,6 +298,56 @@ function buildExtraGroup(extra, prefix, takenNames, log) {
   return { name, namePrefix: pre, template: true, modes };
 }
 
+// Your own groups that are the same as a ready-made group (same name, same modes in the same
+// places) can be replaced by it without changing the HomeKit tile or its automations: the tile
+// is named after the group and every switch keeps its place (slot). Anything that differs stays yours.
+function planMigration(groups, templates) {
+  const tc = Object.assign({}, templates && typeof templates === 'object' ? templates : {});
+  const migrate = [];
+  const keep = [];
+  const rest = [];
+  let prefix;
+  const same = (a, b) => (a.command || '') === (b.command || '') && (a.match || '') === (b.match || '') && !!a.stateless === !!b.stateless;
+  const list = Array.isArray(groups) ? groups : [];
+  const plans = [];
+  for (const g of list) {
+    const gname = g && typeof g.name === 'string' ? g.name : '(no name)';
+    const t = g && TEMPLATES.find((x) => x.name === g.name);
+    let reason = null;
+    if (!t) reason = 'there is no ready-made group with this name';
+    else {
+      const modes = Array.isArray(g.modes) ? g.modes : [];
+      if (modes.length > t.modes.length) reason = 'it has more modes than the ready-made group';
+      else if (modes.some((m, i) => !m || !same(m, t.modes[i]))) reason = 'its modes or their order differ from the ready-made group';
+      else if (g.allZoneStereo && modes.length !== t.modes.length) reason = 'All Zone Stereo would change place';
+      else if (prefix !== undefined && (g.namePrefix || '') !== prefix) reason = 'its name prefix differs from the other groups';
+    }
+    if (reason) { keep.push({ name: gname, reason }); rest.push(g); continue; }
+    if (prefix === undefined) prefix = g.namePrefix || '';
+    plans.push({ g, t });
+  }
+  for (const t of TEMPLATES) {
+    const pl = plans.find((x) => x.t === t);
+    const cur = Object.assign({}, tc[t.key] && typeof tc[t.key] === 'object' ? tc[t.key] : {});
+    if (!pl) { cur.enabled = false; tc[t.key] = cur; continue; }
+    migrate.push(t.name);
+    cur.enabled = true;
+    const modes = pl.g.modes || [];
+    t.modes.forEach((tm, i) => {
+      const c = Object.assign({}, cur[tm.key] && typeof cur[tm.key] === 'object' ? cur[tm.key] : {});
+      if (i < modes.length) {
+        c.enabled = true;
+        if (modes[i].name && modes[i].name !== tm.name) c.name = modes[i].name; else delete c.name;
+      } else c.enabled = false;
+      cur[tm.key] = c;
+    });
+    cur.azs = Object.assign({}, cur.azs, { enabled: !!pl.g.allZoneStereo });
+    tc[t.key] = cur;
+  }
+  if (migrate.length) { tc.enabled = true; tc.prefix = prefix || ''; }
+  return { migrate, keep, groups: rest, templates: tc };
+}
+
 // Turns the "templates" settings into group configs. Skips a template whose
 // name is already used by one of your own groups (same HomeKit accessory).
 function buildTemplateGroups(tc, takenNames, log) {
@@ -338,6 +388,7 @@ module.exports.discoverReceivers = discoverReceivers;
 module.exports.scanReceiver = scanReceiver;
 module.exports.modeIsCovered = modeIsCovered;
 module.exports.buildExtraGroup = buildExtraGroup;
+module.exports.planMigration = planMigration;
 
 class Denon {
   static parseVol(digits) {

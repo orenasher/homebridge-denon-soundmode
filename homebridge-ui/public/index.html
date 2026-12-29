@@ -108,6 +108,50 @@
       box.textContent = '';
       const tc = c0.templates || {};
       const hasOwn = Array.isArray(c0.groups) && c0.groups.length > 0;
+      if (hasOwn) {
+        const mb = document.createElement('div'); mb.className = 'oa-scan';
+        const mbtn = document.createElement('button'); mbtn.className = 'oa-btn'; mbtn.type = 'button';
+        mbtn.innerHTML = '🔁 Use switches instead of my own groups · <bdi dir="rtl">עבור למתגים במקום הקבוצות שלי</bdi>';
+        const mst = document.createElement('div'); mst.className = 'oa-status'; mst.style.width = '100%';
+        mb.appendChild(mbtn); mb.appendChild(mst); box.appendChild(mb);
+        mbtn.addEventListener('click', async () => {
+          mbtn.disabled = true; mst.textContent = '';
+          try {
+            const cur = (await homebridge.getPluginConfig())[0] || {};
+            const plan = await homebridge.request('/migrate', { groups: cur.groups || [], templates: cur.templates || {} });
+            mst.innerHTML = '';
+            const info = document.createElement('div');
+            info.innerHTML = (plan.migrate.length
+              ? '✔ Same as the ready-made ones: <b>' + plan.migrate.join(', ') + '</b>. Their tiles and automations stay as they are. · <bdi dir="rtl">זהות לקבוצות המוכנות: <b>' + plan.migrate.join(', ') + '</b>. האריחים והאוטומציות שלהן נשארים כמו שהם.</bdi>'
+              : 'None of your groups is the same as a ready-made one, so nothing can be switched safely. · <bdi dir="rtl">אף קבוצה שלך לא זהה לקבוצה מוכנה, ולכן אי אפשר לעבור בבטחה.</bdi>');
+            mst.appendChild(info);
+            plan.keep.forEach((k) => {
+              const d = document.createElement('div'); d.style.marginTop = '4px';
+              d.textContent = '• ' + k.name + ' stays as your own group: ' + k.reason + '. · נשארת כקבוצה שלך';
+              d.dir = 'auto'; mst.appendChild(d);
+            });
+            if (plan.migrate.length) {
+              const go = document.createElement('button'); go.className = 'oa-btn'; go.type = 'button'; go.style.marginTop = '8px';
+              go.innerHTML = 'Switch now · <bdi dir="rtl">עבור עכשיו</bdi>';
+              go.addEventListener('click', async () => {
+                go.disabled = true;
+                const all = await homebridge.getPluginConfig();
+                all[0].groups = plan.groups;
+                all[0].templates = plan.templates;
+                await homebridge.updatePluginConfig(all);
+                homebridge.hideSchemaForm(); homebridge.showSchemaForm();
+                renderTemplates(catalog, all[0]);
+                const tb = document.getElementById('oa-tpl');
+                const note = document.createElement('div'); note.className = 'oa-status';
+                note.textContent = '✔ Done. Press Save and restart Homebridge. · בוצע. לחץ Save והפעל מחדש את Homebridge.';
+                tb.insertBefore(note, tb.firstChild);
+              });
+              mst.appendChild(go);
+            }
+          } catch (e) { mst.textContent = '✖ ' + (e && e.message ? e.message : e); }
+          mbtn.disabled = false;
+        });
+      }
       const masterOn = tc.enabled === true || (tc.enabled === undefined && !hasOwn && c0.useTemplates !== false);
       const master = row('Add the ready-made groups to Apple Home · הוסף את הקבוצות המוכנות', masterOn, (v) => setTpl(['enabled'], v));
       master.classList.add('oa-grp');

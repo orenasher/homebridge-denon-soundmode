@@ -1,5 +1,16 @@
 # Changelog · מה חדש
 
+## 1.13.0
+
+### What's new
+- **Switch from your own groups to the ready-made ones with one button.** If you built Movie, Music, Game and Pure groups by hand, the settings screen now has **Use switches instead of my own groups**. The plugin first checks that each group is the same as the ready-made one (same name, same modes in the same places). The ones that are the same are replaced, and their tiles and automations stay exactly as they are. Anything that differs stays your own group, and the screen says why.
+- After the switch you manage those groups with iPhone-style switches, like the other lists.
+
+### מה חדש
+- **מעבר מהקבוצות שבנית בעצמך לקבוצות המוכנות בלחיצה אחת.** אם בנית ידנית קבוצות Movie, Music, Game ו-Pure, במסך ההגדרות יש עכשיו כפתור **עבור למתגים במקום הקבוצות שלי**. הפלאגין בודק קודם שכל קבוצה זהה לקבוצה המוכנה (אותו שם, אותם מצבים באותם מקומות). הקבוצות הזהות מוחלפות, והאריחים והאוטומציות שלהן נשארים בדיוק כמו שהם. מה שלא זהה נשאר כקבוצה שלך, והמסך מסביר למה.
+- אחרי המעבר מנהלים את הקבוצות האלה עם מתגים בסגנון אייפון, כמו ברשימות האחרות.
+
+
 ## 1.12.0
 
 ### What's new

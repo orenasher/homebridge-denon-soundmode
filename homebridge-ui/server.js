@@ -74,6 +74,11 @@ class UiServer extends HomebridgePluginUiServer {
       const groups = payload && payload.groups;
       return { modes: seen.map((m) => ({ mode: m, covered: mod.modeIsCovered(m, groups) })) };
     });
+    // can the user's own groups be replaced by the ready-made ones without changing anything in Home?
+    this.onRequest('/migrate', (payload) => {
+      const mod = require('../index.js');
+      return mod.planMigration(payload && payload.groups, payload && payload.templates);
+    });
     this.ready();
   }
 }
