@@ -1,5 +1,10 @@
 # Changelog · מה חדש
 
+## 1.9.2
+
+- 🔍 **Input scan works even when the receiver's web page says 403** – if the receiver refuses the web request (HTTP 403 or 301), the plugin now asks for the inputs over Telnet, the same connection it already uses for everything else. Nothing changes in your existing switches; new inputs (Phono, Bluetooth, USB...) are only added at the end.
+- 🔍 **סריקת הקלטים עובדת גם כשדף האינטרנט של המקלט עונה 403** – אם המקלט מסרב לבקשת האינטרנט (HTTP 403 או 301), הפלאגין שואל עכשיו על הקלטים דרך Telnet, אותו חיבור שהוא כבר משתמש בו לכל השאר. המתגים הקיימים שלך לא משתנים; קלטים חדשים (Phono, Bluetooth, USB...) רק מתווספים בסוף.
+
 ## 1.9.1
 
 - 🛡️ **Safer settings and a receiver that can't freeze the plugin** – a Telnet port outside 1-65535 no longer stops Homebridge (the settings now only accept 1-65535, and a bad value falls back to 23 with a warning). If the receiver cuts off an answer in the middle, or can't be found at startup, the plugin no longer waits forever: the switches are created anyway and it keeps searching or reconnecting in the background.

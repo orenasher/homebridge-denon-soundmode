@@ -101,7 +101,53 @@ function xmlLeaves(str) {
   return out;
 }
 
-async function fetchInputs(host) {
+// Second way to read the inputs: ask over Telnet (SSFUN = names, SSSOD = used/deleted).
+// Used when the receiver's web page refuses the request (for example HTTP 403).
+function fetchInputsTelnet(host, port) {
+  return new Promise((resolve, reject) => {
+    const s = net.connect(port, host);
+    let buf = '';
+    const names = [];
+    const del = {};
+    let endFun = false;
+    let endSod = false;
+    let finished = false;
+    let timer = null;
+    const finish = (err) => {
+      if (finished) return;
+      finished = true; clearTimeout(timer); s.destroy();
+      if (err) { reject(err); return; }
+      const out = [];
+      for (const n of names) {
+        if (del[n.code] === 'DEL' || out.some((o) => o.code === n.code)) continue;
+        out.push(n);
+      }
+      if (!out.length) reject(new Error('Telnet: no inputs in the reply'));
+      else resolve(out);
+    };
+    timer = setTimeout(() => finish(), 4000);
+    s.on('error', (e) => finish(e));
+    s.on('connect', () => {
+      s.write('SSFUN ?\r');
+      setTimeout(() => { if (!finished) s.write('SSSOD ?\r'); }, 400);
+    });
+    s.on('data', (d) => {
+      buf += d.toString('latin1');
+      const parts = buf.split(/[\r\n]+/);
+      buf = parts.pop();
+      for (const l of parts) {
+        let m;
+        if (l.startsWith('SSFUNEND')) endFun = true;
+        else if (l.startsWith('SSSODEND')) endSod = true;
+        else if ((m = l.match(/^SSFUN(\S+)\s+(.+)$/))) {
+          if (/^[A-Z0-9./]+$/.test(m[1])) names.push({ code: m[1], name: m[2].trim() });
+        } else if ((m = l.match(/^SSSOD(\S+)\s+(USE|DEL)$/))) del[m[1]] = m[2];
+        if (endFun && endSod) finish();
+      }
+    });
+  });
+}
+async function fetchInputs(host, telnetPort) {
   let xml = '';
   const errs = [];
   for (const port of [8080, 80]) {
@@ -111,7 +157,12 @@ async function fetchInputs(host) {
       errs.push('port ' + port + ': no input list in reply');
     } catch (e) { errs.push('port ' + port + ': ' + e.message); }
   }
-  if (xml.indexOf('InputFuncList') < 0) throw new Error(errs.join('; '));
+  if (xml.indexOf('InputFuncList') < 0) {
+    try {
+      return await fetchInputsTelnet(host, telnetPort || 23);
+    } catch (e) { errs.push('telnet: ' + e.message); }
+    throw new Error(errs.join('; '));
+  }
   const funcs = xmlLeaves(xmlBlock(xml, 'InputFuncList'));
   let names = xmlLeaves(xmlBlock(xml, 'RenameSource'));
   let del = xmlLeaves(xmlBlock(xml, 'SourceDelete'));
@@ -809,7 +860,7 @@ class DenonSoundMode {
       const extras = Array.isArray(cache.extraInputs) ? cache.extraInputs : [];
       if (host && config.scanInputs !== false) {
         try {
-          const found = await fetchInputs(host);
+          const found = await fetchInputs(host, Number(config.port) || 23);
           for (const f of found) {
             if (!INPUTS.some((i) => i.code === f.code) && !extras.some((i) => i.code === f.code)) {
               extras.push(f);
