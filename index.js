@@ -799,7 +799,7 @@ class InputSwitchGroup {
       .setCharacteristic(Characteristic.Model, 'Inputs')
       .setCharacteristic(Characteristic.SerialNumber, 'denon-inputs');
 
-    const hiddenIn = platform.hiddenInputs;
+    const hiddenIn = platform.hiddenSwitchInputs;
     this.items = platform.inputs.map((inp, i) => {
       const subtype = 'inputsw' + i;
       if (hiddenIn.has(inp.code)) {
@@ -928,6 +928,8 @@ class DenonSoundMode {
     this.host = config.host;
     // items switched off in the settings screen (they keep their place, so nothing else moves)
     this.hiddenInputs = new Set(Array.isArray(config.hiddenInputs) ? config.hiddenInputs : []);
+    // inputs that get no switch of their own; until you set this list it follows the amp list, so older setups stay as they were
+    this.hiddenSwitchInputs = Array.isArray(config.hiddenSwitchInputs) ? new Set(config.hiddenSwitchInputs) : this.hiddenInputs;
     this.hiddenStations = new Set(Array.isArray(config.hiddenStations) ? config.hiddenStations : []);
 
     api.on('didFinishLaunching', () => this.start());

@@ -65,9 +65,12 @@
     <span class="oa-status" id="oa-scan-status"></span>
   </div>
   <div class="oa-hint">The scan lists every input and HEOS favorite it finds. New ones are marked <b>NEW</b>; switch off what you do not want. · <bdi dir="rtl">הסריקה מציגה כל קלט ותחנת HEOS שנמצאו. החדשים מסומנים <b>NEW</b>; כבה את מה שלא רוצים.</bdi></div>
-  <h4>🔌 Inputs · <bdi dir="rtl">קלטים</bdi></h4>
-  <div class="oa-hint">Choose which inputs to add to Apple Home. · <bdi dir="rtl">בחר אילו קלטים יתווספו ל-Apple Home.</bdi></div>
+  <h4>📺 Inputs inside the amp tile · <bdi dir="rtl">קלטים בתוך אריח המגבר</bdi></h4>
+  <div class="oa-hint">The input list of the amp (Television) tile in Apple Home. · <bdi dir="rtl">רשימת הקלטים בתוך אריח המגבר (הטלוויזיה) ב-Apple Home.</bdi></div>
   <div id="oa-inputs"></div>
+  <h4>🔘 Input switches · <bdi dir="rtl">מתגי קלט</bdi></h4>
+  <div class="oa-hint">Which inputs also get their own switch in the "DENON Inputs" tile. Switch all off for no input switches. · <bdi dir="rtl">אילו קלטים יקבלו גם מתג משלהם באריח "DENON Inputs". כבה הכול כדי שלא יהיו מתגי קלט.</bdi></div>
+  <div id="oa-swinputs"></div>
   <h4>📻 HEOS stations · <bdi dir="rtl">תחנות HEOS</bdi></h4>
   <div class="oa-hint" id="oa-st-hint"></div>
   <div id="oa-stations"></div>
@@ -84,7 +87,7 @@
 </div>
 <script>
   (async () => {
-    const KEYS = { inputs: 'hiddenInputs', stations: 'hiddenStations' };
+    const KEYS = { inputs: 'hiddenInputs', switches: 'hiddenSwitchInputs', stations: 'hiddenStations' };
     function rowEdit(def, cur, on, onToggle, onRename, cls) {
       const r = document.createElement('div'); r.className = 'oa-row' + (cls ? ' ' + cls : '');
       const lab = document.createElement('div'); lab.className = 'oa-lab';
@@ -304,7 +307,9 @@
       const cfg = await homebridge.getPluginConfig();
       if (!cfg.length) cfg.push({ platform: 'DenonSoundMode', name: 'Denon Sound Modes' });
       const key = KEYS[kind];
-      const set = new Set(cfg[0][key] || []);
+      // the switch list follows the amp list until you change it, so nothing you set up before moves
+      const base = (kind === 'switches' && !Array.isArray(cfg[0][key])) ? (cfg[0].hiddenInputs || []) : (cfg[0][key] || []);
+      const set = new Set(base);
       if (show) set.delete(id); else set.add(id);
       cfg[0][key] = Array.from(set);
       await homebridge.updatePluginConfig(cfg);
@@ -312,12 +317,15 @@
       homebridge.hideSchemaForm();
       homebridge.showSchemaForm();
     }
-    function render(data, hiddenIn, hiddenSt, newIn, newSt) {
+    function render(data, hiddenIn, hiddenSt, newIn, newSt, hiddenSw) {
       const inDiv = document.getElementById('oa-inputs');
       const stDiv = document.getElementById('oa-stations');
       const hint = document.getElementById('oa-st-hint');
-      inDiv.textContent = ''; stDiv.textContent = '';
+      const swDiv = document.getElementById('oa-swinputs');
+      inDiv.textContent = ''; stDiv.textContent = ''; swDiv.textContent = '';
+      hiddenSw = hiddenSw || hiddenIn;
       data.inputs.forEach((i) => inDiv.appendChild(row(i.name, !hiddenIn.has(i.code), (v) => setHidden('inputs', i.code, v), newIn.has(i.code))));
+      data.inputs.forEach((i) => swDiv.appendChild(row(i.name, !hiddenSw.has(i.code), (v) => setHidden('switches', i.code, v), newIn.has(i.code))));
       if (data.stations.length) {
         hint.innerHTML = 'Your HEOS favorites. · <bdi dir="rtl">המועדפים שלך ב-HEOS.</bdi>';
         data.stations.forEach((s) => stDiv.appendChild(row(s.name, !hiddenSt.has(s.name), (v) => setHidden('stations', s.name, v), newSt.has(s.name))));
@@ -332,8 +340,9 @@
       const c0 = cfg[0] || {};
       const hiddenIn = new Set(c0.hiddenInputs || []);
       const hiddenSt = new Set(c0.hiddenStations || []);
+      const hiddenSw0 = new Set(Array.isArray(c0.hiddenSwitchInputs) ? c0.hiddenSwitchInputs : (c0.hiddenInputs || []));
       const data = await homebridge.request('/lists');
-      render(data, hiddenIn, hiddenSt, new Set(), new Set());
+      render(data, hiddenIn, hiddenSt, new Set(), new Set(), hiddenSw0);
       try { await renderModes(); } catch (e) { /* optional */ }
       try { renderVolume(c0); } catch (e) { /* optional */ }
       try { renderTemplates(data.templates || [], c0); } catch (e) { /* optional */ }
@@ -352,7 +361,8 @@
           } else {
             const hi = new Set(c.hiddenInputs || []);
             const hs = new Set(c.hiddenStations || []);
-            render({ inputs: r.inputs, stations: r.stations, scanned: true }, hi, hs, new Set(r.newInputs), new Set(r.newStations));
+            const hw = new Set(Array.isArray(c.hiddenSwitchInputs) ? c.hiddenSwitchInputs : (c.hiddenInputs || []));
+            render({ inputs: r.inputs, stations: r.stations, scanned: true }, hi, hs, new Set(r.newInputs), new Set(r.newStations), hw);
             const n = r.newInputs.length + r.newStations.length;
             status.textContent = (r.ok ? ('✔ ' + r.host + ': ' + r.reported + ' inputs, ' + r.stations.length + ' stations, ' + n + ' new · ' + r.reported + ' קלטים, ' + r.stations.length + ' תחנות, ' + n + ' חדשים') : ('✖ ' + (r.errors || []).join('; ')));
           }

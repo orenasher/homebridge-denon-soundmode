@@ -1,5 +1,16 @@
 # Changelog · מה חדש
 
+## 1.17.0
+
+### What's new
+- **Two separate input lists** in the settings screen: **Inputs inside the amp tile** (the Television input list) and **Input switches** (which inputs also get a switch in the "DENON Inputs" tile). Switch all off in the second list for no input switches.
+- **Nothing you set up moves:** until you change the switch list it follows your old list, so your existing tiles and automations stay as they are.
+
+### מה חדש
+- **שתי רשימות נפרדות לקלטים** במסך ההגדרות: **קלטים בתוך אריח המגבר** (רשימת הקלטים של הטלוויזיה) ו-**מתגי קלט** (אילו קלטים יקבלו גם מתג באריח "DENON Inputs"). כבה הכול ברשימה השנייה כדי שלא יהיו מתגי קלט.
+- **שום דבר שהגדרת לא זז:** עד שתשנה את רשימת המתגים היא עוקבת אחרי הרשימה הישנה שלך, כך שהאריחים והאוטומציות הקיימים נשארים כמו שהם.
+
+
 ## 1.16.0
 
 ### What's new

@@ -1218,6 +1218,16 @@
         "condition": {
           "functionBody": "return false;"
         }
+      },
+      "hiddenSwitchInputs": {
+        "title": "Inputs without their own switch",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "condition": {
+          "functionBody": "return false;"
+        }
       }
     }
   },
