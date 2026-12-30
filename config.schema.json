@@ -1517,40 +1517,13 @@
     }
   },
   "layout": [
-    "name",
-    "host",
-    "port",
-    "pollInterval",
     {
       "type": "fieldset",
-      "title": "Amp (Television + input switches)",
-      "items": [
-        "amp.enabled",
-        "amp.ampName",
-        "amp.switchGroupName",
-        "amp.stationsGroupName"
-      ]
-    },
-    "scanInputs",
-    "scanStations",
-    {
-      "type": "fieldset",
-      "title": "Advanced: your own groups (Name, Command, Status regex)",
-      "description": "Only for sound modes that are not in the ready-made groups. Most people do not need this.",
+      "title": "⚙️ Groups (Name, Command, Status regex)",
       "expandable": true,
       "expanded": false,
       "items": [
         "groups"
-      ]
-    },
-    {
-      "type": "fieldset",
-      "title": "Additional receivers (a second or third Denon/Marantz)",
-      "description": "Each receiver gets its own tiles, named after it. Your first receiver above is not changed. Restart Homebridge after adding one.",
-      "expandable": true,
-      "expanded": false,
-      "items": [
-        "receivers"
       ]
     }
   ]

@@ -64,7 +64,7 @@ Homebridge plugin that exposes the sound modes (surround modes) of a Denon AVR a
 
 ## Settings language (1.21.0)
 
-Open the plugin settings and use the 🌐 language selector at the top: English (default), Hebrew, Arabic, French, German, Spanish, Portuguese, Russian, Ukrainian, Greek, Georgian, Hindi, Chinese, Japanese. It is saved with your settings. The Homebridge form below the custom section stays in English.
+Open the plugin settings and use the 🌐 language selector at the top: English (default), Hebrew, Arabic, French, German, Spanish, Portuguese, Russian, Ukrainian, Greek, Georgian, Hindi, Chinese, Japanese. It is saved with your settings. Since 1.22.0 the connection fields, the amp, the scan switches and the additional receivers are translated too; only the "Advanced: your own groups" form at the bottom stays in English.
 
 ## Extras (1.19.0)
 
@@ -77,7 +77,7 @@ All off by default. In the settings open **Extras** and switch on what you want 
 
 ## שפת מסך ההגדרות (1.21.0)
 
-פתחו את הגדרות הפלאגין ובחרו שפה בבורר 🌐 שבראש המסך: אנגלית (ברירת מחדל), עברית, ערבית, צרפתית, גרמנית, ספרדית, פורטוגזית, רוסית, אוקראינית, יוונית, גאורגית, הינדי, סינית ויפנית. הבחירה נשמרת עם ההגדרות. הטופס של Homebridge מתחת לחלק המותאם נשאר באנגלית.
+פתחו את הגדרות הפלאגין ובחרו שפה בבורר 🌐 שבראש המסך: אנגלית (ברירת מחדל), עברית, ערבית, צרפתית, גרמנית, ספרדית, פורטוגזית, רוסית, אוקראינית, יוונית, גאורגית, הינדי, סינית ויפנית. הבחירה נשמרת עם ההגדרות. מגרסה 1.22.0 גם שדות החיבור, המגבר, מתגי הסריקה והמקלטים הנוספים מתורגמים; רק הטופס "מתקדם: קבוצות משלך" בתחתית נשאר באנגלית.
 
 ## תוספות (1.19.0)
 

@@ -60,6 +60,8 @@
 </style>
 <div class="oa-list" id="oa-list" style="display:none">
   <div class="oa-row" style="border:0"><span data-i="lang" data-p="🌐 "></span><select id="oa-lang" style="background:transparent;color:inherit;border:1px solid rgba(128,128,128,.55);border-radius:8px;padding:6px 8px;font-size:14px"></select></div>
+  <h4 data-i="basicH" data-p="🔌 "></h4>
+  <div id="oa-basic"></div>
   <div class="oa-scan">
     <button class="oa-btn" id="oa-scan-btn" type="button" data-i="scan" data-p="🔍 "></button>
     <span class="oa-status" id="oa-scan-status"></span>
@@ -90,6 +92,11 @@
   <h4 data-i="tplH" data-p="🎛️ "></h4>
   <div class="oa-hint" data-i="tplD"></div>
   <div id="oa-tpl"></div>
+  <h4 data-i="recvH" data-p="🎛️ "></h4>
+  <div class="oa-hint" data-i="recvD"></div>
+  <div id="oa-recv"></div>
+  <h4 data-i="advH" data-p="⚙️ "></h4>
+  <div class="oa-hint" data-i="advD"></div>
   <div class="oa-hint" style="margin-top:8px" data-i="saveHint"></div>
 </div>
 <script>
@@ -100,6 +107,33 @@ var OA_LANGS = [
 ];
 var OA_I18N = {
 en: {
+  basicH: 'Receiver connection',
+  nameL: 'Name',
+  hostL: 'Receiver IP (leave empty to auto-discover)',
+  portL: 'Telnet port',
+  pollL: 'Poll interval (seconds)',
+  ampH: 'Amp (Television + input switches)',
+  ampOn: 'Add amp/input accessories',
+  ampName: 'Amplifier name',
+  swGroup: 'Input switches group name',
+  stGroup: 'Stations switches group name',
+  scanIn: 'Auto-scan receiver inputs (adds new ones only)',
+  scanSt: 'Auto-scan HEOS favorite stations',
+  recvH: 'Additional receivers (a second or third Denon/Marantz)',
+  recvD: 'Each receiver gets its own tiles, named after it. Your first receiver above is not changed. Restart Homebridge after adding one.',
+  recvAdd: 'Add a receiver',
+  recvDel: 'Remove',
+  rOn: 'Enabled',
+  rName: 'Name (prefix of every tile, must be unique)',
+  rHost: 'Receiver IP address',
+  rGroups: 'Add the ready-made sound mode groups',
+  rVol: 'Add the volume dimmer',
+  rVolMax: 'Maximum volume (1-98)',
+  rAmp: 'Add the amp tile and input switches',
+  rScanIn: 'Auto-scan inputs',
+  rScanSt: 'Auto-scan HEOS favorites',
+  advH: 'Advanced: your own groups',
+  advD: 'Only for sound modes that are not in the ready-made groups. Most people do not need this. (The form below is in English.)',
   lang: 'Language',
   scan: 'Scan the receiver now',
   test: 'Test connection',
@@ -154,6 +188,33 @@ en: {
   noAnswer: 'no answer'
 },
 he: {
+  basicH: 'חיבור למקלט',
+  nameL: 'שם',
+  hostL: 'כתובת IP של המקלט (השאר ריק לזיהוי אוטומטי)',
+  portL: 'פורט Telnet',
+  pollL: 'מרווח סריקה (שניות)',
+  ampH: 'מגבר (טלוויזיה + מתגי קלט)',
+  ampOn: 'הוסף אביזרי מגבר וקלט',
+  ampName: 'שם המגבר',
+  swGroup: 'שם קבוצת מתגי הקלט',
+  stGroup: 'שם קבוצת מתגי התחנות',
+  scanIn: 'סריקה אוטומטית של קלטי המקלט (מוסיפה רק חדשים)',
+  scanSt: 'סריקה אוטומטית של תחנות HEOS מועדפות',
+  recvH: 'מקלטים נוספים (דנון/מרנץ שני או שלישי)',
+  recvD: 'כל מקלט מקבל אריחים משלו הנקראים על שמו. המקלט הראשון שלמעלה לא משתנה. הפעל מחדש את Homebridge אחרי הוספה.',
+  recvAdd: 'הוסף מקלט',
+  recvDel: 'הסר',
+  rOn: 'פעיל',
+  rName: 'שם (קידומת של כל אריח, חייב להיות ייחודי)',
+  rHost: 'כתובת IP של המקלט',
+  rGroups: 'הוסף את קבוצות מצבי הצליל המוכנות',
+  rVol: 'הוסף דימר עוצמה',
+  rVolMax: 'עוצמה מרבית (1-98)',
+  rAmp: 'הוסף אריח מגבר ומתגי קלט',
+  rScanIn: 'סריקה אוטומטית של קלטים',
+  rScanSt: 'סריקה אוטומטית של מועדפי HEOS',
+  advH: 'מתקדם: קבוצות משלך',
+  advD: 'רק למצבי צליל שאינם בקבוצות המוכנות. רוב המשתמשים לא צריכים את זה. (הטופס למטה באנגלית.)',
   lang: 'שפה',
   scan: 'סרוק את המקלט עכשיו',
   test: 'בדוק חיבור',
@@ -208,6 +269,33 @@ he: {
   noAnswer: 'אין תשובה'
 },
 ar: {
+  basicH: 'الاتصال بالمستقبِل',
+  nameL: 'الاسم',
+  hostL: 'عنوان IP للمستقبِل (اتركه فارغًا للكشف التلقائي)',
+  portL: 'منفذ Telnet',
+  pollL: 'فاصل الاستعلام (ثوانٍ)',
+  ampH: 'المضخّم (تلفزيون + مفاتيح المدخلات)',
+  ampOn: 'إضافة ملحقات المضخّم والمدخلات',
+  ampName: 'اسم المضخّم',
+  swGroup: 'اسم مجموعة مفاتيح المدخلات',
+  stGroup: 'اسم مجموعة مفاتيح المحطات',
+  scanIn: 'مسح تلقائي لمدخلات المستقبِل (يضيف الجديد فقط)',
+  scanSt: 'مسح تلقائي لمحطات HEOS المفضلة',
+  recvH: 'مستقبِلات إضافية (Denon/Marantz ثانٍ أو ثالث)',
+  recvD: 'يحصل كل مستقبِل على بلاطاته الخاصة المسماة باسمه. المستقبِل الأول أعلاه لا يتغير. أعد تشغيل Homebridge بعد الإضافة.',
+  recvAdd: 'إضافة مستقبِل',
+  recvDel: 'إزالة',
+  rOn: 'مفعّل',
+  rName: 'الاسم (بادئة كل بلاطة، يجب أن يكون فريدًا)',
+  rHost: 'عنوان IP للمستقبِل',
+  rGroups: 'إضافة مجموعات أوضاع الصوت الجاهزة',
+  rVol: 'إضافة خافت مستوى الصوت',
+  rVolMax: 'أقصى مستوى للصوت (1-98)',
+  rAmp: 'إضافة بلاطة المضخّم ومفاتيح المدخلات',
+  rScanIn: 'مسح تلقائي للمدخلات',
+  rScanSt: 'مسح تلقائي لمفضلات HEOS',
+  advH: 'متقدم: مجموعاتك الخاصة',
+  advD: 'فقط لأوضاع الصوت غير الموجودة في المجموعات الجاهزة. معظم المستخدمين لا يحتاجون إلى هذا. (النموذج أدناه بالإنجليزية.)',
   lang: 'اللغة',
   scan: 'افحص جهاز الاستقبال الآن',
   test: 'اختبار الاتصال',
@@ -262,6 +350,33 @@ ar: {
   noAnswer: 'لا يوجد رد'
 },
 fr: {
+  basicH: 'Connexion au récepteur',
+  nameL: 'Nom',
+  hostL: 'IP du récepteur (laisser vide pour la détection automatique)',
+  portL: 'Port Telnet',
+  pollL: 'Intervalle d\'interrogation (secondes)',
+  ampH: 'Ampli (Télévision + commutateurs d\'entrée)',
+  ampOn: 'Ajouter les accessoires ampli/entrées',
+  ampName: 'Nom de l\'ampli',
+  swGroup: 'Nom du groupe de commutateurs d\'entrée',
+  stGroup: 'Nom du groupe de commutateurs de stations',
+  scanIn: 'Scan automatique des entrées (ajoute seulement les nouvelles)',
+  scanSt: 'Scan automatique des stations favorites HEOS',
+  recvH: 'Récepteurs supplémentaires (un deuxième ou troisième Denon/Marantz)',
+  recvD: 'Chaque récepteur a ses propres tuiles, à son nom. Le premier récepteur ci-dessus ne change pas. Redémarrez Homebridge après l\'ajout.',
+  recvAdd: 'Ajouter un récepteur',
+  recvDel: 'Supprimer',
+  rOn: 'Activé',
+  rName: 'Nom (préfixe de chaque tuile, doit être unique)',
+  rHost: 'Adresse IP du récepteur',
+  rGroups: 'Ajouter les groupes de modes sonores prêts à l\'emploi',
+  rVol: 'Ajouter le variateur de volume',
+  rVolMax: 'Volume maximal (1-98)',
+  rAmp: 'Ajouter la tuile ampli et les commutateurs d\'entrée',
+  rScanIn: 'Scan automatique des entrées',
+  rScanSt: 'Scan automatique des favoris HEOS',
+  advH: 'Avancé : vos propres groupes',
+  advD: 'Uniquement pour les modes sonores absents des groupes prêts à l\'emploi. La plupart des gens n\'en ont pas besoin. (Le formulaire ci-dessous est en anglais.)',
   lang: 'Langue',
   scan: 'Analyser le récepteur maintenant',
   test: 'Tester la connexion',
@@ -316,6 +431,33 @@ fr: {
   noAnswer: 'pas de réponse'
 },
 de: {
+  basicH: 'Verbindung zum Receiver',
+  nameL: 'Name',
+  hostL: 'Receiver-IP (leer lassen für automatische Erkennung)',
+  portL: 'Telnet-Port',
+  pollL: 'Abfrageintervall (Sekunden)',
+  ampH: 'Verstärker (Fernseher + Eingangsschalter)',
+  ampOn: 'Verstärker-/Eingangszubehör hinzufügen',
+  ampName: 'Name des Verstärkers',
+  swGroup: 'Name der Eingangsschalter-Gruppe',
+  stGroup: 'Name der Sender-Schalter-Gruppe',
+  scanIn: 'Eingänge automatisch scannen (fügt nur neue hinzu)',
+  scanSt: 'HEOS-Favoriten automatisch scannen',
+  recvH: 'Weitere Receiver (ein zweiter oder dritter Denon/Marantz)',
+  recvD: 'Jeder Receiver erhält eigene Kacheln mit seinem Namen. Der erste Receiver oben bleibt unverändert. Starten Sie Homebridge nach dem Hinzufügen neu.',
+  recvAdd: 'Receiver hinzufügen',
+  recvDel: 'Entfernen',
+  rOn: 'Aktiviert',
+  rName: 'Name (Präfix jeder Kachel, muss eindeutig sein)',
+  rHost: 'IP-Adresse des Receivers',
+  rGroups: 'Fertige Klangmodus-Gruppen hinzufügen',
+  rVol: 'Lautstärke-Dimmer hinzufügen',
+  rVolMax: 'Maximale Lautstärke (1-98)',
+  rAmp: 'Verstärker-Kachel und Eingangsschalter hinzufügen',
+  rScanIn: 'Eingänge automatisch scannen',
+  rScanSt: 'HEOS-Favoriten automatisch scannen',
+  advH: 'Erweitert: eigene Gruppen',
+  advD: 'Nur für Klangmodi, die nicht in den fertigen Gruppen sind. Die meisten brauchen das nicht. (Das Formular unten ist auf Englisch.)',
   lang: 'Sprache',
   scan: 'Receiver jetzt scannen',
   test: 'Verbindung testen',
@@ -370,6 +512,33 @@ de: {
   noAnswer: 'keine Antwort'
 },
 es: {
+  basicH: 'Conexión con el receptor',
+  nameL: 'Nombre',
+  hostL: 'IP del receptor (dejar vacío para detección automática)',
+  portL: 'Puerto Telnet',
+  pollL: 'Intervalo de sondeo (segundos)',
+  ampH: 'Amplificador (Televisión + interruptores de entrada)',
+  ampOn: 'Añadir accesorios de amplificador/entradas',
+  ampName: 'Nombre del amplificador',
+  swGroup: 'Nombre del grupo de interruptores de entrada',
+  stGroup: 'Nombre del grupo de interruptores de emisoras',
+  scanIn: 'Escaneo automático de entradas (solo añade nuevas)',
+  scanSt: 'Escaneo automático de emisoras favoritas HEOS',
+  recvH: 'Receptores adicionales (un segundo o tercer Denon/Marantz)',
+  recvD: 'Cada receptor tiene sus propios mosaicos con su nombre. El primer receptor de arriba no cambia. Reinicia Homebridge tras añadir uno.',
+  recvAdd: 'Añadir un receptor',
+  recvDel: 'Quitar',
+  rOn: 'Activado',
+  rName: 'Nombre (prefijo de cada mosaico, debe ser único)',
+  rHost: 'Dirección IP del receptor',
+  rGroups: 'Añadir los grupos de modos de sonido predefinidos',
+  rVol: 'Añadir el regulador de volumen',
+  rVolMax: 'Volumen máximo (1-98)',
+  rAmp: 'Añadir el mosaico del amplificador y los interruptores de entrada',
+  rScanIn: 'Escaneo automático de entradas',
+  rScanSt: 'Escaneo automático de favoritos HEOS',
+  advH: 'Avanzado: tus propios grupos',
+  advD: 'Solo para modos de sonido que no están en los grupos predefinidos. La mayoría no lo necesita. (El formulario de abajo está en inglés.)',
   lang: 'Idioma',
   scan: 'Buscar en el receptor ahora',
   test: 'Probar conexión',
@@ -424,6 +593,33 @@ es: {
   noAnswer: 'sin respuesta'
 },
 pt: {
+  basicH: 'Conexão com o receptor',
+  nameL: 'Nome',
+  hostL: 'IP do receptor (deixe vazio para detecção automática)',
+  portL: 'Porta Telnet',
+  pollL: 'Intervalo de consulta (segundos)',
+  ampH: 'Amplificador (Televisão + interruptores de entrada)',
+  ampOn: 'Adicionar acessórios do amplificador/entradas',
+  ampName: 'Nome do amplificador',
+  swGroup: 'Nome do grupo de interruptores de entrada',
+  stGroup: 'Nome do grupo de interruptores de estações',
+  scanIn: 'Varredura automática das entradas (adiciona só as novas)',
+  scanSt: 'Varredura automática das estações favoritas HEOS',
+  recvH: 'Receptores adicionais (um segundo ou terceiro Denon/Marantz)',
+  recvD: 'Cada receptor recebe seus próprios blocos, com o nome dele. O primeiro receptor acima não muda. Reinicie o Homebridge após adicionar.',
+  recvAdd: 'Adicionar receptor',
+  recvDel: 'Remover',
+  rOn: 'Ativado',
+  rName: 'Nome (prefixo de cada bloco, deve ser único)',
+  rHost: 'Endereço IP do receptor',
+  rGroups: 'Adicionar os grupos de modos de som prontos',
+  rVol: 'Adicionar o dimmer de volume',
+  rVolMax: 'Volume máximo (1-98)',
+  rAmp: 'Adicionar o bloco do amplificador e os interruptores de entrada',
+  rScanIn: 'Varredura automática das entradas',
+  rScanSt: 'Varredura automática dos favoritos HEOS',
+  advH: 'Avançado: seus próprios grupos',
+  advD: 'Apenas para modos de som que não estão nos grupos prontos. A maioria não precisa disso. (O formulário abaixo está em inglês.)',
   lang: 'Idioma',
   scan: 'Analisar o receiver agora',
   test: 'Testar conexão',
@@ -478,6 +674,33 @@ pt: {
   noAnswer: 'sem resposta'
 },
 ru: {
+  basicH: 'Подключение к ресиверу',
+  nameL: 'Имя',
+  hostL: 'IP ресивера (оставьте пустым для автопоиска)',
+  portL: 'Порт Telnet',
+  pollL: 'Интервал опроса (секунды)',
+  ampH: 'Усилитель (телевизор + переключатели входов)',
+  ampOn: 'Добавить аксессуары усилителя и входов',
+  ampName: 'Имя усилителя',
+  swGroup: 'Имя группы переключателей входов',
+  stGroup: 'Имя группы переключателей станций',
+  scanIn: 'Автосканирование входов (добавляет только новые)',
+  scanSt: 'Автосканирование избранных станций HEOS',
+  recvH: 'Дополнительные ресиверы (второй или третий Denon/Marantz)',
+  recvD: 'Каждый ресивер получает собственные плитки с его именем. Первый ресивер выше не меняется. После добавления перезапустите Homebridge.',
+  recvAdd: 'Добавить ресивер',
+  recvDel: 'Удалить',
+  rOn: 'Включён',
+  rName: 'Имя (префикс каждой плитки, должно быть уникальным)',
+  rHost: 'IP-адрес ресивера',
+  rGroups: 'Добавить готовые группы режимов звука',
+  rVol: 'Добавить регулятор громкости',
+  rVolMax: 'Максимальная громкость (1-98)',
+  rAmp: 'Добавить плитку усилителя и переключатели входов',
+  rScanIn: 'Автосканирование входов',
+  rScanSt: 'Автосканирование избранного HEOS',
+  advH: 'Дополнительно: ваши собственные группы',
+  advD: 'Только для режимов звука, которых нет в готовых группах. Большинству это не нужно. (Форма ниже на английском.)',
   lang: 'Язык',
   scan: 'Сканировать ресивер сейчас',
   test: 'Проверить соединение',
@@ -532,6 +755,33 @@ ru: {
   noAnswer: 'нет ответа'
 },
 uk: {
+  basicH: 'Підключення до ресивера',
+  nameL: 'Назва',
+  hostL: 'IP ресивера (залиште порожнім для автопошуку)',
+  portL: 'Порт Telnet',
+  pollL: 'Інтервал опитування (секунди)',
+  ampH: 'Підсилювач (телевізор + перемикачі входів)',
+  ampOn: 'Додати аксесуари підсилювача та входів',
+  ampName: 'Назва підсилювача',
+  swGroup: 'Назва групи перемикачів входів',
+  stGroup: 'Назва групи перемикачів станцій',
+  scanIn: 'Автосканування входів (додає лише нові)',
+  scanSt: 'Автосканування обраних станцій HEOS',
+  recvH: 'Додаткові ресивери (другий або третій Denon/Marantz)',
+  recvD: 'Кожен ресивер отримує власні плитки з його назвою. Перший ресивер вище не змінюється. Після додавання перезапустіть Homebridge.',
+  recvAdd: 'Додати ресивер',
+  recvDel: 'Видалити',
+  rOn: 'Увімкнено',
+  rName: 'Назва (префікс кожної плитки, має бути унікальною)',
+  rHost: 'IP-адреса ресивера',
+  rGroups: 'Додати готові групи режимів звуку',
+  rVol: 'Додати регулятор гучності',
+  rVolMax: 'Максимальна гучність (1-98)',
+  rAmp: 'Додати плитку підсилювача та перемикачі входів',
+  rScanIn: 'Автосканування входів',
+  rScanSt: 'Автосканування обраного HEOS',
+  advH: 'Додатково: ваші власні групи',
+  advD: 'Лише для режимів звуку, яких немає в готових групах. Більшості це не потрібно. (Форма нижче англійською.)',
   lang: 'Мова',
   scan: 'Сканувати ресивер зараз',
   test: 'Перевірити з\'єднання',
@@ -586,6 +836,33 @@ uk: {
   noAnswer: 'немає відповіді'
 },
 el: {
+  basicH: 'Σύνδεση με τον δέκτη',
+  nameL: 'Όνομα',
+  hostL: 'IP του δέκτη (αφήστε κενό για αυτόματη εύρεση)',
+  portL: 'Θύρα Telnet',
+  pollL: 'Διάστημα ερωτήματος (δευτερόλεπτα)',
+  ampH: 'Ενισχυτής (Τηλεόραση + διακόπτες εισόδων)',
+  ampOn: 'Προσθήκη αξεσουάρ ενισχυτή/εισόδων',
+  ampName: 'Όνομα ενισχυτή',
+  swGroup: 'Όνομα ομάδας διακοπτών εισόδων',
+  stGroup: 'Όνομα ομάδας διακοπτών σταθμών',
+  scanIn: 'Αυτόματη σάρωση εισόδων (προσθέτει μόνο νέες)',
+  scanSt: 'Αυτόματη σάρωση αγαπημένων σταθμών HEOS',
+  recvH: 'Επιπλέον δέκτες (δεύτερος ή τρίτος Denon/Marantz)',
+  recvD: 'Κάθε δέκτης παίρνει δικά του πλακίδια με το όνομά του. Ο πρώτος δέκτης παραπάνω δεν αλλάζει. Επανεκκινήστε το Homebridge μετά την προσθήκη.',
+  recvAdd: 'Προσθήκη δέκτη',
+  recvDel: 'Αφαίρεση',
+  rOn: 'Ενεργό',
+  rName: 'Όνομα (πρόθεμα κάθε πλακιδίου, πρέπει να είναι μοναδικό)',
+  rHost: 'Διεύθυνση IP του δέκτη',
+  rGroups: 'Προσθήκη των έτοιμων ομάδων ρυθμίσεων ήχου',
+  rVol: 'Προσθήκη ρυθμιστή έντασης',
+  rVolMax: 'Μέγιστη ένταση (1-98)',
+  rAmp: 'Προσθήκη πλακιδίου ενισχυτή και διακοπτών εισόδων',
+  rScanIn: 'Αυτόματη σάρωση εισόδων',
+  rScanSt: 'Αυτόματη σάρωση αγαπημένων HEOS',
+  advH: 'Για προχωρημένους: οι δικές σας ομάδες',
+  advD: 'Μόνο για λειτουργίες ήχου που δεν υπάρχουν στις έτοιμες ομάδες. Οι περισσότεροι δεν το χρειάζονται. (Η φόρμα παρακάτω είναι στα αγγλικά.)',
   lang: 'Γλώσσα',
   scan: 'Σάρωση του δέκτη τώρα',
   test: 'Δοκιμή σύνδεσης',
@@ -640,6 +917,33 @@ el: {
   noAnswer: 'καμία απάντηση'
 },
 ka: {
+  basicH: 'რესივერთან დაკავშირება',
+  nameL: 'სახელი',
+  hostL: 'რესივერის IP (ავტოდაფიქსირებისთვის დატოვეთ ცარიელი)',
+  portL: 'Telnet პორტი',
+  pollL: 'გამოკითხვის ინტერვალი (წამები)',
+  ampH: 'გამაძლიერებელი (ტელევიზორი + შესასვლელების გადამრთველები)',
+  ampOn: 'გამაძლიერებლის/შესასვლელების აქსესუარების დამატება',
+  ampName: 'გამაძლიერებლის სახელი',
+  swGroup: 'შესასვლელების გადამრთველების ჯგუფის სახელი',
+  stGroup: 'სადგურების გადამრთველების ჯგუფის სახელი',
+  scanIn: 'შესასვლელების ავტომატური სკანირება (მხოლოდ ახალს ამატებს)',
+  scanSt: 'HEOS-ის რჩეული სადგურების ავტომატური სკანირება',
+  recvH: 'დამატებითი რესივერები (მეორე ან მესამე Denon/Marantz)',
+  recvD: 'თითოეულ რესივერს აქვს საკუთარი ფილები მისი სახელით. ზემოთ პირველი რესივერი არ იცვლება. დამატების შემდეგ გადატვირთეთ Homebridge.',
+  recvAdd: 'რესივერის დამატება',
+  recvDel: 'წაშლა',
+  rOn: 'ჩართულია',
+  rName: 'სახელი (თითოეული ფილის პრეფიქსი, უნდა იყოს უნიკალური)',
+  rHost: 'რესივერის IP მისამართი',
+  rGroups: 'მზა ხმის რეჟიმების ჯგუფების დამატება',
+  rVol: 'ხმის სიმძლავრის რეგულატორის დამატება',
+  rVolMax: 'მაქსიმალური ხმა (1-98)',
+  rAmp: 'გამაძლიერებლის ფილისა და შესასვლელების გადამრთველების დამატება',
+  rScanIn: 'შესასვლელების ავტომატური სკანირება',
+  rScanSt: 'HEOS-ის რჩეულების ავტომატური სკანირება',
+  advH: 'გაფართოებული: თქვენი საკუთარი ჯგუფები',
+  advD: 'მხოლოდ იმ ხმის რეჟიმებისთვის, რომლებიც მზა ჯგუფებში არ არის. უმრავლესობას ეს არ სჭირდება. (ქვემოთ ფორმა ინგლისურადაა.)',
   lang: 'ენა',
   scan: 'რესივერის სკანირება ახლა',
   test: 'კავშირის შემოწმება',
@@ -694,6 +998,33 @@ ka: {
   noAnswer: 'პასუხი არ არის'
 },
 hi: {
+  basicH: 'रिसीवर से कनेक्शन',
+  nameL: 'नाम',
+  hostL: 'रिसीवर का IP (ऑटो-डिस्कवर के लिए खाली छोड़ें)',
+  portL: 'Telnet पोर्ट',
+  pollL: 'पोल अंतराल (सेकंड)',
+  ampH: 'एम्प (टेलीविज़न + इनपुट स्विच)',
+  ampOn: 'एम्प/इनपुट एक्सेसरी जोड़ें',
+  ampName: 'एम्प का नाम',
+  swGroup: 'इनपुट स्विच समूह का नाम',
+  stGroup: 'स्टेशन स्विच समूह का नाम',
+  scanIn: 'रिसीवर इनपुट का ऑटो-स्कैन (केवल नए जोड़ता है)',
+  scanSt: 'HEOS पसंदीदा स्टेशनों का ऑटो-स्कैन',
+  recvH: 'अतिरिक्त रिसीवर (दूसरा या तीसरा Denon/Marantz)',
+  recvD: 'हर रिसीवर को उसके नाम वाली अपनी टाइलें मिलती हैं। ऊपर का पहला रिसीवर नहीं बदलता। जोड़ने के बाद Homebridge रीस्टार्ट करें।',
+  recvAdd: 'रिसीवर जोड़ें',
+  recvDel: 'हटाएँ',
+  rOn: 'चालू',
+  rName: 'नाम (हर टाइल का उपसर्ग, अनोखा होना चाहिए)',
+  rHost: 'रिसीवर का IP पता',
+  rGroups: 'तैयार साउंड मोड समूह जोड़ें',
+  rVol: 'वॉल्यूम डिमर जोड़ें',
+  rVolMax: 'अधिकतम वॉल्यूम (1-98)',
+  rAmp: 'एम्प टाइल और इनपुट स्विच जोड़ें',
+  rScanIn: 'इनपुट का ऑटो-स्कैन',
+  rScanSt: 'HEOS पसंदीदा का ऑटो-स्कैन',
+  advH: 'उन्नत: आपके अपने समूह',
+  advD: 'केवल उन साउंड मोड के लिए जो तैयार समूहों में नहीं हैं। ज़्यादातर लोगों को इसकी ज़रूरत नहीं। (नीचे का फ़ॉर्म अंग्रेज़ी में है।)',
   lang: 'भाषा',
   scan: 'रिसीवर अभी स्कैन करें',
   test: 'कनेक्शन जाँचें',
@@ -748,6 +1079,33 @@ hi: {
   noAnswer: 'कोई जवाब नहीं'
 },
 zh: {
+  basicH: '接收器连接',
+  nameL: '名称',
+  hostL: '接收器 IP（留空则自动发现）',
+  portL: 'Telnet 端口',
+  pollL: '轮询间隔（秒）',
+  ampH: '功放（电视 + 输入开关）',
+  ampOn: '添加功放/输入配件',
+  ampName: '功放名称',
+  swGroup: '输入开关组名称',
+  stGroup: '电台开关组名称',
+  scanIn: '自动扫描接收器输入（仅添加新的）',
+  scanSt: '自动扫描 HEOS 收藏电台',
+  recvH: '其他接收器（第二台或第三台 Denon/Marantz）',
+  recvD: '每台接收器都有以其命名的独立磁贴。上面的第一台接收器不会改变。添加后请重启 Homebridge。',
+  recvAdd: '添加接收器',
+  recvDel: '移除',
+  rOn: '已启用',
+  rName: '名称（每个磁贴的前缀，必须唯一）',
+  rHost: '接收器 IP 地址',
+  rGroups: '添加现成的声音模式组',
+  rVol: '添加音量调光器',
+  rVolMax: '最大音量（1-98）',
+  rAmp: '添加功放磁贴和输入开关',
+  rScanIn: '自动扫描输入',
+  rScanSt: '自动扫描 HEOS 收藏',
+  advH: '高级：您自己的组',
+  advD: '仅适用于不在现成组中的声音模式。大多数人不需要。（下方表单为英文。）',
   lang: '语言',
   scan: '立即扫描接收器',
   test: '测试连接',
@@ -802,6 +1160,33 @@ zh: {
   noAnswer: '无响应'
 },
 ja: {
+  basicH: 'レシーバーへの接続',
+  nameL: '名前',
+  hostL: 'レシーバーの IP（空欄で自動検出）',
+  portL: 'Telnet ポート',
+  pollL: 'ポーリング間隔（秒）',
+  ampH: 'アンプ（テレビ + 入力スイッチ）',
+  ampOn: 'アンプ/入力アクセサリを追加',
+  ampName: 'アンプの名前',
+  swGroup: '入力スイッチグループの名前',
+  stGroup: 'ステーションスイッチグループの名前',
+  scanIn: 'レシーバー入力の自動スキャン（新しいものだけ追加）',
+  scanSt: 'HEOS お気に入りステーションの自動スキャン',
+  recvH: '追加のレシーバー（2台目・3台目の Denon/Marantz）',
+  recvD: '各レシーバーには、その名前が付いた専用タイルができます。上の1台目は変わりません。追加後は Homebridge を再起動してください。',
+  recvAdd: 'レシーバーを追加',
+  recvDel: '削除',
+  rOn: '有効',
+  rName: '名前（各タイルのプレフィックス、重複不可）',
+  rHost: 'レシーバーの IP アドレス',
+  rGroups: '既成のサウンドモードグループを追加',
+  rVol: '音量ディマーを追加',
+  rVolMax: '最大音量（1-98）',
+  rAmp: 'アンプタイルと入力スイッチを追加',
+  rScanIn: '入力の自動スキャン',
+  rScanSt: 'HEOS お気に入りの自動スキャン',
+  advH: '詳細：独自のグループ',
+  advD: '既成グループにないサウンドモード専用です。ほとんどの方は不要です。（下のフォームは英語です。）',
   lang: '言語',
   scan: '今すぐレシーバーをスキャン',
   test: '接続をテスト',
@@ -856,7 +1241,6 @@ ja: {
   noAnswer: '応答なし'
 }
 };
-
 </script>
 <script>
   (async () => {
@@ -1180,6 +1564,76 @@ ja: {
         hint.innerHTML = data.scanned ? T('stNone') : T('stPress', { x: T('scan') });
       }
     }
+
+    function textField(label, val, ph, onChange, num, min, max) {
+      const f = document.createElement('div'); f.className = 'oa-sub'; f.style.paddingInlineStart = '4px';
+      const l = document.createElement('span'); l.textContent = label; l.dir = 'auto';
+      const inp = document.createElement('input'); inp.type = num ? 'number' : 'text'; inp.className = num ? 'oa-num' : 'oa-name oa-fld'; inp.placeholder = ph || '';
+      if (num) { inp.min = String(min); inp.max = String(max); inp.step = '1'; }
+      if (val !== undefined && val !== null && val !== '') inp.value = val;
+      inp.addEventListener('change', () => onChange(inp));
+      f.appendChild(l); f.appendChild(inp);
+      return f;
+    }
+    function intOrUndef(inp, min, max) {
+      if (inp.value === '') return undefined;
+      const n = Math.max(min, Math.min(max, Math.round(Number(inp.value))));
+      inp.value = n;
+      return n;
+    }
+    function renderBasic(c0) {
+      const box = document.getElementById('oa-basic');
+      box.textContent = '';
+      const amp = c0.amp || {};
+      box.appendChild(textField(T('nameL'), c0.name, 'Denon Sound Modes', (inp) => setCfg(['name'], inp.value.trim() || undefined)));
+      box.appendChild(textField(T('hostL'), c0.host, '192.168.1.50', (inp) => setCfg(['host'], inp.value.trim() || undefined)));
+      box.appendChild(textField(T('portL'), c0.port, '23', (inp) => setCfg(['port'], intOrUndef(inp, 1, 65535)), true, 1, 65535));
+      box.appendChild(textField(T('pollL'), c0.pollInterval, '5', (inp) => setCfg(['pollInterval'], intOrUndef(inp, 1, 3600)), true, 1, 3600));
+      const h = document.createElement('h4'); h.textContent = '📺 ' + T('ampH'); h.dir = 'auto'; box.appendChild(h);
+      const ap = document.createElement('div');
+      ap.appendChild(textField(T('ampName'), amp.ampName, 'Denon Amp', (inp) => setCfg(['amp', 'ampName'], inp.value.trim() || undefined)));
+      ap.appendChild(textField(T('swGroup'), amp.switchGroupName, 'Denon Inputs', (inp) => setCfg(['amp', 'switchGroupName'], inp.value.trim() || undefined)));
+      ap.appendChild(textField(T('stGroup'), amp.stationsGroupName, 'Denon Stations', (inp) => setCfg(['amp', 'stationsGroupName'], inp.value.trim() || undefined)));
+      const ar = row(T('ampOn'), amp.enabled === true, (on) => setCfg(['amp', 'enabled'], on));
+      box.appendChild(ar); box.appendChild(ap);
+      box.appendChild(row(T('scanIn'), c0.scanInputs !== false, (on) => setCfg(['scanInputs'], on ? undefined : false)));
+      box.appendChild(row(T('scanSt'), c0.scanStations !== false, (on) => setCfg(['scanStations'], on ? undefined : false)));
+    }
+    async function setRecv(mut) {
+      const cfg = await homebridge.getPluginConfig();
+      if (!cfg.length) cfg.push({ platform: 'DenonSoundMode', name: 'Denon Sound Modes' });
+      if (!Array.isArray(cfg[0].receivers)) cfg[0].receivers = [];
+      mut(cfg[0].receivers);
+      if (!cfg[0].receivers.length) delete cfg[0].receivers;
+      await homebridge.updatePluginConfig(cfg);
+      homebridge.hideSchemaForm(); homebridge.showSchemaForm();
+    }
+    function renderReceivers(c0) {
+      const box = document.getElementById('oa-recv');
+      box.textContent = '';
+      const list = Array.isArray(c0.receivers) ? c0.receivers : [];
+      list.forEach((r, idx) => {
+        const card = document.createElement('div'); card.className = 'oa-panel'; card.style.display = ''; card.style.margin = '6px 0 10px';
+        const upd = (key, val) => setRecv((a) => { if (val === undefined) delete a[idx][key]; else a[idx][key] = val; });
+        card.appendChild(row(T('rOn'), r.enabled !== false, (on) => upd('enabled', on ? undefined : false)));
+        card.appendChild(textField(T('rName'), r.name, 'Bedroom', (inp) => upd('name', inp.value.trim() || undefined)));
+        card.appendChild(textField(T('rHost'), r.host, '192.168.1.50', (inp) => upd('host', inp.value.trim() || undefined)));
+        card.appendChild(textField(T('portL'), r.port, '23', (inp) => upd('port', intOrUndef(inp, 1, 65535)), true, 1, 65535));
+        card.appendChild(row(T('rGroups'), r.groups !== false, (on) => upd('groups', on ? undefined : false)));
+        card.appendChild(row(T('rVol'), r.volume !== false, (on) => upd('volume', on ? undefined : false)));
+        card.appendChild(textField(T('rVolMax'), r.volumeLimit, '50', (inp) => upd('volumeLimit', intOrUndef(inp, 1, 98)), true, 1, 98));
+        card.appendChild(row(T('rAmp'), r.amp !== false, (on) => upd('amp', on ? undefined : false)));
+        card.appendChild(row(T('rScanIn'), r.scanInputs !== false, (on) => upd('scanInputs', on ? undefined : false)));
+        card.appendChild(row(T('rScanSt'), r.scanStations !== false, (on) => upd('scanStations', on ? undefined : false)));
+        const del = document.createElement('button'); del.type = 'button'; del.className = 'oa-btn'; del.textContent = '🗑 ' + T('recvDel');
+        del.onclick = async () => { await setRecv((a) => { a.splice(idx, 1); }); const c = (await homebridge.getPluginConfig())[0] || {}; renderReceivers(c); };
+        card.appendChild(del);
+        box.appendChild(card);
+      });
+      const add = document.createElement('button'); add.type = 'button'; add.className = 'oa-btn'; add.textContent = '➕ ' + T('recvAdd');
+      add.onclick = async () => { await setRecv((a) => { a.push({ name: '', host: '' }); }); const c = (await homebridge.getPluginConfig())[0] || {}; renderReceivers(c); };
+      box.appendChild(add);
+    }
     async function boot() {
     try {
       const cfg = await homebridge.getPluginConfig();
@@ -1190,6 +1644,8 @@ ja: {
       const data = await homebridge.request('/lists');
       render(data, hiddenIn, hiddenSt, new Set(), new Set(), hiddenSw0);
       try { await renderModes(); } catch (e) { /* optional */ }
+      try { renderBasic(c0); } catch (e) { /* optional */ }
+      try { renderReceivers(c0); } catch (e) { /* optional */ }
       try { renderVolume(c0); } catch (e) { /* optional */ }
       try { renderExtras(c0); } catch (e) { /* optional */ }
       try { renderTemplates(data.templates || [], c0); } catch (e) { /* optional */ }

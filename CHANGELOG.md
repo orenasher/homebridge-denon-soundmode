@@ -1,5 +1,17 @@
 # Changelog · מה חדש
 
+## 1.22.0
+
+### What's new
+- 🌐 **The whole settings screen is now translated** – the connection fields (receiver IP, Telnet port, poll interval, name), the amp and its group names, the auto-scan switches and the **Additional receivers** editor now live in the translated part of the screen, in all 14 languages. Add, edit and remove extra receivers right there.
+- Only the "Advanced: your own groups" form at the bottom stays in English (Homebridge's own form).
+- Nothing changes in how the plugin works. All your existing values are kept exactly as they are.
+
+### מה חדש
+- 🌐 **כל מסך ההגדרות מתורגם עכשיו** – שדות החיבור (כתובת IP, פורט Telnet, מרווח סריקה, שם), המגבר ושמות הקבוצות שלו, מתגי הסריקה האוטומטית והעורך של **מקלטים נוספים** נמצאים עכשיו בחלק המתורגם, בכל 14 השפות. אפשר להוסיף, לערוך ולמחוק מקלטים נוספים ישירות שם.
+- רק הטופס "מתקדם: קבוצות משלך" בתחתית נשאר באנגלית (הטופס של Homebridge עצמו).
+- בפעולת הפלאגין לא השתנה כלום. כל הערכים הקיימים שלך נשמרים בדיוק כמו שהם.
+
 ## 1.21.0
 
 ### What's new
