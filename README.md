@@ -62,6 +62,10 @@ Homebridge plugin that exposes the sound modes (surround modes) of a Denon AVR a
 
 📢 שאלות, טיפים ועדכונים: ערוץ הוואטסאפ https://whatsapp.com/channel/0029VaLzt1m77qVO7DFHaY2M עקבו גם ב[אינסטגרם](https://www.instagram.com/homekitisrael) וב[טיקטוק](https://www.tiktok.com/@homekitisrael).
 
+## Settings language (1.21.0)
+
+Open the plugin settings and use the 🌐 language selector at the top: English (default), Hebrew, Arabic, French, German, Spanish, Portuguese, Russian, Ukrainian, Greek, Georgian, Hindi, Chinese, Japanese. It is saved with your settings. The Homebridge form below the custom section stays in English.
+
 ## Extras (1.19.0)
 
 All off by default. In the settings open **Extras** and switch on what you want (arrow ▾ for the options).
@@ -70,6 +74,10 @@ All off by default. In the settings open **Extras** and switch on what you want 
 - **Sleep timer:** switches for 30, 60 and 90 minutes (change the list in the arrow panel). Turning a switch off cancels the timer.
 - **HEOS playback:** switches for Play / Pause, Next and Previous, and a Now playing switch (the song is also written to the log; Home has no official place to show a title).
 - **Home remote:** the arrow keys, OK, back and menu of the remote in Apple Home move through the receiver's menu on the TV.
+
+## שפת מסך ההגדרות (1.21.0)
+
+פתחו את הגדרות הפלאגין ובחרו שפה בבורר 🌐 שבראש המסך: אנגלית (ברירת מחדל), עברית, ערבית, צרפתית, גרמנית, ספרדית, פורטוגזית, רוסית, אוקראינית, יוונית, גאורגית, הינדי, סינית ויפנית. הבחירה נשמרת עם ההגדרות. הטופס של Homebridge מתחת לחלק המותאם נשאר באנגלית.
 
 ## תוספות (1.19.0)
 

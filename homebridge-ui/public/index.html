@@ -34,7 +34,7 @@
   .oa-list h4 { margin: 12px 0 4px; font-size: 15px; }
   .oa-list .oa-hint { opacity: .75; font-size: 12.5px; margin: 0 0 6px; }
   .oa-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 4px; border-bottom: 1px solid rgba(128,128,128,.3); }
-  .oa-sw { position: relative; width: 51px; height: 31px; flex: none; }
+  .oa-sw { direction: ltr; position: relative; width: 51px; height: 31px; flex: none; }
   .oa-sw input { opacity: 0; width: 100%; height: 100%; position: absolute; margin: 0; cursor: pointer; z-index: 1; }
   .oa-sw span { position: absolute; inset: 0; background: rgba(128,128,128,.55); border-radius: 31px; transition: .2s; }
   .oa-sw span:before { content: ""; position: absolute; width: 27px; height: 27px; left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
@@ -48,51 +48,828 @@
   .oa-name { background: transparent; border: 0; border-bottom: 1px dashed rgba(128,128,128,.55); color: inherit; font: inherit; width: 100%; padding: 2px 0; outline: none; }
   .oa-name:focus { border-bottom-color: #0a84ff; }
   .oa-grp { font-weight: 700; }
-  .oa-ind { padding-left: 22px; }
-  .oa-lab { flex: 1; min-width: 0; margin-right: 12px; display: flex; align-items: center; gap: 8px; }
+  .oa-ind { padding-inline-start: 22px; }
+  .oa-lab { flex: 1; min-width: 0; margin-inline-end: 12px; display: flex; align-items: center; gap: 8px; }
   .oa-pen { color: #0a84ff; font-size: 17px; cursor: pointer; flex: none; padding: 0 4px; opacity: .9; }
-  .oa-sub { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 9px 26px; border-bottom: 1px solid rgba(128,128,128,.3); font-size: 12.5px; opacity: .85; gap: 10px; }
+  .oa-sub { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 9px 4px; padding-inline-start: 26px; border-bottom: 1px solid rgba(128,128,128,.3); font-size: 12.5px; opacity: .85; gap: 10px; }
   .oa-chev { background: transparent; border: 0; color: #0a84ff; font-size: 20px; line-height: 1; padding: 4px 10px; cursor: pointer; flex: none; }
-  .oa-panel { margin: 0 0 6px 22px; padding-left: 6px; border-left: 2px solid rgba(10,132,255,.5); }
-  .oa-fld { max-width: 55%; text-align: right; }
-  .oa-sub2 { padding-left: 4px; font-size: 12.5px; }
+  .oa-panel { margin: 0 0 6px 0; margin-inline-start: 22px; padding-inline-start: 6px; border-inline-start: 2px solid rgba(10,132,255,.5); }
+  .oa-fld { max-width: 55%; text-align: end; }
+  .oa-sub2 { padding-inline-start: 4px; font-size: 12.5px; }
   .oa-num { width: 64px; background: transparent; border: 0; border-bottom: 1px dashed rgba(128,128,128,.55); color: inherit; font: inherit; text-align: center; outline: none; }
 </style>
 <div class="oa-list" id="oa-list" style="display:none">
+  <div class="oa-row" style="border:0"><span data-i="lang" data-p="🌐 "></span><select id="oa-lang" style="background:transparent;color:inherit;border:1px solid rgba(128,128,128,.55);border-radius:8px;padding:6px 8px;font-size:14px"></select></div>
   <div class="oa-scan">
-    <button class="oa-btn" id="oa-scan-btn" type="button">🔍 Scan the receiver now · <bdi dir="rtl">סרוק את המקלט עכשיו</bdi></button>
+    <button class="oa-btn" id="oa-scan-btn" type="button" data-i="scan" data-p="🔍 "></button>
     <span class="oa-status" id="oa-scan-status"></span>
   </div>
   <div class="oa-scan">
-    <button class="oa-btn" id="oa-test-btn" type="button">🩺 Test connection · <bdi dir="rtl">בדוק חיבור</bdi></button>
+    <button class="oa-btn" id="oa-test-btn" type="button" data-i="test" data-p="🩺 "></button>
     <div class="oa-status" id="oa-test-status" style="width:100%"></div>
   </div>
-  <div class="oa-hint">The scan lists every input and HEOS favorite it finds. New ones are marked <b>NEW</b>; switch off what you do not want. · <bdi dir="rtl">הסריקה מציגה כל קלט ותחנת HEOS שנמצאו. החדשים מסומנים <b>NEW</b>; כבה את מה שלא רוצים.</bdi></div>
-  <h4>📺 Inputs inside the amp tile · <bdi dir="rtl">קלטים בתוך אריח המגבר</bdi></h4>
-  <div class="oa-hint">The input list of the amp (Television) tile in Apple Home. · <bdi dir="rtl">רשימת הקלטים בתוך אריח המגבר (הטלוויזיה) ב-Apple Home.</bdi></div>
+  <div class="oa-hint" data-i="scanHint"></div>
+  <h4 data-i="inAmpH" data-p="📺 "></h4>
+  <div class="oa-hint" data-i="inAmpD"></div>
   <div id="oa-inputs"></div>
-  <h4>🔘 Input switches · <bdi dir="rtl">מתגי קלט</bdi></h4>
-  <div class="oa-hint">Which inputs also get their own switch in the "DENON Inputs" tile. Switch all off for no input switches. · <bdi dir="rtl">אילו קלטים יקבלו גם מתג משלהם באריח "DENON Inputs". כבה הכול כדי שלא יהיו מתגי קלט.</bdi></div>
+  <h4 data-i="inSwH" data-p="🔘 "></h4>
+  <div class="oa-hint" data-i="inSwD"></div>
   <div id="oa-swinputs"></div>
-  <h4>📻 HEOS stations · <bdi dir="rtl">תחנות HEOS</bdi></h4>
+  <h4 data-i="stH" data-p="📻 "></h4>
   <div class="oa-hint" id="oa-st-hint"></div>
   <div id="oa-stations"></div>
-  <h4>🎚️ Sound modes the receiver reported · <bdi dir="rtl">מצבי צליל שהמקלט דיווח עליהם</bdi></h4>
+  <h4 data-i="mdH" data-p="🎚️ "></h4>
   <div class="oa-hint" id="oa-md-hint"></div>
   <div id="oa-modes"></div>
-  <h4>🔊 Volume dimmer · <bdi dir="rtl">דימר עוצמה</bdi></h4>
-  <div class="oa-hint">Adds a lamp tile to Apple Home: brightness = volume, on/off = mute. Open the arrow ▾ to rename it or set the maximum volume (100% in Home equals this value). Renaming creates a new tile. · <bdi dir="rtl">מוסיף אריח מנורה ל-Apple Home: בהירות = עוצמה, הדלקה/כיבוי = השתקה. פתח את החץ ▾ כדי לשנות שם או להגביל עוצמה מרבית (100% ב-Home שווה לערך הזה). שינוי שם יוצר אריח חדש.</bdi></div>
+  <h4 data-i="volH" data-p="🔊 "></h4>
+  <div class="oa-hint" data-i="volD"></div>
   <div id="oa-vol"></div>
-  <h4>✨ Extras · <bdi dir="rtl">תוספות</bdi></h4>
-  <div class="oa-hint">All off until you switch them on. Open the arrow ▾ for the options. · <bdi dir="rtl">הכול כבוי עד שמדליקים. פתח את החץ ▾ לאפשרויות.</bdi></div>
+  <h4 data-i="exH" data-p="✨ "></h4>
+  <div class="oa-hint" data-i="exD"></div>
   <div id="oa-extras"></div>
-  <h4>🎛️ Ready-made sound mode groups · <bdi dir="rtl">קבוצות צליל מוכנות</bdi></h4>
-  <div class="oa-hint">Switch groups and modes on or off, tap a name or its pencil ✎ to rename it, and open the arrow ▾ under a mode for its volume (never above your maximum volume) and manual settings. Renaming a <b>group</b> creates a new tile and breaks its automations. Groups with the same name as your own groups are skipped. · <bdi dir="rtl">מדליקים ומכבים קבוצות ומצבים, לחיצה על שם או על העיפרון ✎ משנה אותו, ובחץ ▾ שליד כל מצב יש עוצמה (אף פעם לא מעל העוצמה המרבית שלך) והגדרות ידניות. שינוי שם של <b>קבוצה</b> יוצר אריח חדש ושובר את האוטומציות שלו. קבוצה בשם זהה לקבוצה שלך מדולגת.</bdi></div>
+  <h4 data-i="tplH" data-p="🎛️ "></h4>
+  <div class="oa-hint" data-i="tplD"></div>
   <div id="oa-tpl"></div>
-  <div class="oa-hint" style="margin-top:8px">Press <b>Save</b> and restart Homebridge to apply. · <bdi dir="rtl">לחץ <b>Save</b> והפעל מחדש את Homebridge כדי להחיל.</bdi></div>
+  <div class="oa-hint" style="margin-top:8px" data-i="saveHint"></div>
 </div>
 <script>
+var OA_LANGS = [
+  ['en', '🇺🇸 English'], ['he', '🇮🇱 עברית'], ['ar', '🇸🇦 العربية'], ['fr', '🇫🇷 Français'], ['de', '🇩🇪 Deutsch'],
+  ['es', '🇪🇸 Español'], ['pt', '🇧🇷 Português'], ['ru', '🇷🇺 Русский'], ['uk', '🇺🇦 Українська'], ['el', '🇬🇷 Ελληνικά'],
+  ['ka', '🇬🇪 ქართული'], ['hi', '🇮🇳 हिन्दी'], ['zh', '🇨🇳 中文'], ['ja', '🇯🇵 日本語']
+];
+var OA_I18N = {
+en: {
+  lang: 'Language',
+  scan: 'Scan the receiver now',
+  test: 'Test connection',
+  scanHint: 'The scan lists every input and HEOS favorite it finds. New ones are marked <b>NEW</b>; switch off what you do not want.',
+  inAmpH: 'Inputs inside the amp tile',
+  inAmpD: 'The input list of the amp (Television) tile in Apple Home.',
+  inSwH: 'Input switches',
+  inSwD: 'Which inputs also get their own switch in the "DENON Inputs" tile. Switch all off for no input switches.',
+  stH: 'HEOS stations',
+  mdH: 'Sound modes the receiver reported',
+  volH: 'Volume dimmer',
+  volD: 'Adds a lamp tile to Apple Home: brightness = volume, on/off = mute. Open the arrow ▾ to rename it or set the maximum volume (100% in Home equals this value). Renaming creates a new tile.',
+  exH: 'Extras',
+  exD: 'All off until you switch them on. Open the arrow ▾ for the options.',
+  tplH: 'Ready-made sound mode groups',
+  tplD: 'Switch groups and modes on or off, tap a name or its pencil ✎ to rename it, and open the arrow ▾ under a mode for its volume (never above your maximum volume) and manual settings. Renaming a <b>group</b> creates a new tile and breaks its automations. Groups with the same name as your own groups are skipped.',
+  saveHint: 'Press <b>Save</b> and restart Homebridge to apply.',
+  rename: 'Rename',
+  settings: 'Settings',
+  maxVol: 'Maximum volume (1-98)',
+  minutes: 'Minutes (1-120, comma separated)',
+  toneD: 'Lamp tiles in Apple Home for bass, treble and subwoofer. The brightness is the level, 50% is flat (0 dB). Open ▾ to choose which of the three to add.',
+  sleepD: 'One switch per time (default 30, 60, 90 minutes). Turning one on starts the receiver\'s sleep timer, turning it off cancels it. Open ▾ to change the times.',
+  pbD: 'HEOS playback: Play / Pause, Next and Previous switches and a Now playing switch (the song is also in the Homebridge log). Works while something plays through HEOS.',
+  remoteD: 'The arrows, OK, back and menu of the remote in Apple Home move through the receiver\'s on-screen menu. Without this the remote buttons do nothing.',
+  bass: 'Bass', treble: 'Treble', sub: 'Subwoofer',
+  remote: 'Home remote buttons (arrows, OK, back, menu)',
+  migBtn: 'Use switches instead of my own groups',
+  migSame: 'Same as the ready-made ones: <b>{x}</b>. Their tiles and automations stay as they are.',
+  migNone: 'None of your groups is the same as a ready-made one, so nothing can be switched safely.',
+  migKeep: '{x} stays as your own group: {y}.',
+  migGo: 'Switch now',
+  migDone: 'Done. Press Save and restart Homebridge.',
+  tplMaster: 'Add the ready-made groups to Apple Home',
+  tplOwn: 'You have your own groups, so the ready-made ones are off until you switch this on.',
+  prefix: 'Name prefix',
+  modeVol: 'Volume when selected (0-98)',
+  cmd: 'Command (after MS)',
+  regex: 'Status regex',
+  stateless: 'Button without status',
+  mdHint: 'The receiver tells the plugin each time the sound mode changes (remote, Denon app, Home). Modes that are in no group show here; switch one on to add it.',
+  mdDone: '{n} already in a group.',
+  mdNone: 'Nothing yet - change the sound mode a few times.',
+  stFav: 'Your HEOS favorites.',
+  stNone: 'No favorites found. Add stations to Favorites in the HEOS app, then press Scan.',
+  stPress: 'Press <b>{x}</b> to see your stations.',
+  testing: 'Testing...',
+  noRecv: 'No receiver found. Enter its IP in the settings below.',
+  scanning: 'Scanning...',
+  scanRes: '{host}: {inputs} inputs, {stations} stations, {n} new',
+  heosOnly: '(only needed for stations and model name)',
+  noAnswer: 'no answer'
+},
+he: {
+  lang: 'שפה',
+  scan: 'סרוק את המקלט עכשיו',
+  test: 'בדוק חיבור',
+  scanHint: 'הסריקה מציגה כל קלט ותחנת HEOS שנמצאו. החדשים מסומנים <b>NEW</b>; כבה את מה שלא רוצים.',
+  inAmpH: 'קלטים בתוך אריח המגבר',
+  inAmpD: 'רשימת הקלטים בתוך אריח המגבר (הטלוויזיה) ב-Apple Home.',
+  inSwH: 'מתגי קלט',
+  inSwD: 'אילו קלטים יקבלו גם מתג משלהם באריח "DENON Inputs". כבה הכול כדי שלא יהיו מתגי קלט.',
+  stH: 'תחנות HEOS',
+  mdH: 'מצבי צליל שהמקלט דיווח עליהם',
+  volH: 'דימר עוצמה',
+  volD: 'מוסיף אריח מנורה ל-Apple Home: בהירות = עוצמה, הדלקה/כיבוי = השתקה. פתח את החץ ▾ כדי לשנות שם או להגביל עוצמה מרבית (100% ב-Home שווה לערך הזה). שינוי שם יוצר אריח חדש.',
+  exH: 'תוספות',
+  exD: 'הכול כבוי עד שמדליקים. פתח את החץ ▾ לאפשרויות.',
+  tplH: 'קבוצות צליל מוכנות',
+  tplD: 'מדליקים ומכבים קבוצות ומצבים, לחיצה על שם או על העיפרון ✎ משנה אותו, ובחץ ▾ שליד כל מצב יש עוצמה (אף פעם לא מעל העוצמה המרבית שלך) והגדרות ידניות. שינוי שם של <b>קבוצה</b> יוצר אריח חדש ושובר את האוטומציות שלו. קבוצה בשם זהה לקבוצה שלך מדולגת.',
+  saveHint: 'לחץ <b>Save</b> והפעל מחדש את Homebridge כדי להחיל.',
+  rename: 'שינוי שם',
+  settings: 'הגדרות',
+  maxVol: 'עוצמה מרבית (1-98)',
+  minutes: 'דקות (1-120, מופרדות בפסיק)',
+  toneD: 'אריחי מנורה ב-Apple Home לבס, לטרבל ולסאבוופר. הבהירות היא הרמה, 50% הוא ישר (0 dB). פתח ▾ כדי לבחור אילו מהשלושה להוסיף.',
+  sleepD: 'מתג לכל זמן (ברירת מחדל 30, 60, 90 דקות). הדלקה מפעילה את טיימר השינה של המקלט וכיבוי מבטל אותו. פתח ▾ כדי לשנות את הזמנים.',
+  pbD: 'ניגון HEOS: מתגי הפעלה / השהיה, הבא והקודם ומתג מה מתנגן עכשיו (השיר גם ביומן של Homebridge). עובד כשמתנגן משהו דרך HEOS.',
+  remoteD: 'החצים, OK, חזרה ותפריט של השלט ב-Apple Home מנווטים בתפריט שעל המסך של המקלט. בלי זה כפתורי השלט לא עושים כלום.',
+  bass: 'בס', treble: 'טרבל', sub: 'סאבוופר',
+  remote: 'כפתורי השלט ב-Home (חצים, OK, חזרה, תפריט)',
+  migBtn: 'עבור למתגים במקום הקבוצות שלי',
+  migSame: 'זהות לקבוצות המוכנות: <b>{x}</b>. האריחים והאוטומציות שלהן נשארים כמו שהם.',
+  migNone: 'אף קבוצה שלך לא זהה לקבוצה מוכנה, ולכן אי אפשר לעבור בבטחה.',
+  migKeep: '{x} נשארת כקבוצה שלך: {y}.',
+  migGo: 'עבור עכשיו',
+  migDone: 'בוצע. לחץ Save והפעל מחדש את Homebridge.',
+  tplMaster: 'הוסף את הקבוצות המוכנות ל-Apple Home',
+  tplOwn: 'יש לך קבוצות משלך, ולכן הקבוצות המוכנות כבויות עד שתדליק.',
+  prefix: 'קידומת שם',
+  modeVol: 'עוצמה כשהמצב נבחר (0-98)',
+  cmd: 'פקודה (אחרי MS)',
+  regex: 'ביטוי סטטוס',
+  stateless: 'כפתור בלי סטטוס',
+  mdHint: 'המקלט מעדכן את הפלאגין בכל שינוי של מצב הצליל (שלט, אפליקציית Denon, הבית). מצבים שלא נמצאים באף קבוצה מופיעים כאן; הדלק מתג כדי להוסיף.',
+  mdDone: '{n} כבר בקבוצה.',
+  mdNone: 'עדיין כלום - שנה את מצב הצליל כמה פעמים.',
+  stFav: 'המועדפים שלך ב-HEOS.',
+  stNone: 'לא נמצאו מועדפים. הוסף תחנות ל-Favorites באפליקציית HEOS ולחץ סרוק.',
+  stPress: 'לחץ <b>{x}</b> כדי לראות את התחנות.',
+  testing: 'בודק...',
+  noRecv: 'לא נמצא מקלט. הזן את כתובת ה-IP בהגדרות למטה.',
+  scanning: 'סורק...',
+  scanRes: '{host}: {inputs} קלטים, {stations} תחנות, {n} חדשים',
+  heosOnly: '(נדרש רק לתחנות ולשם הדגם)',
+  noAnswer: 'אין תשובה'
+},
+ar: {
+  lang: 'اللغة',
+  scan: 'افحص جهاز الاستقبال الآن',
+  test: 'اختبار الاتصال',
+  scanHint: 'يعرض الفحص كل مدخل ومفضلة HEOS يجدها. الجديدة مُعلَّمة بـ <b>NEW</b>؛ أوقف ما لا تريده.',
+  inAmpH: 'المداخل داخل بلاطة المضخم',
+  inAmpD: 'قائمة المداخل داخل بلاطة المضخم (التلفاز) في Apple Home.',
+  inSwH: 'مفاتيح المداخل',
+  inSwD: 'أي المداخل تحصل أيضًا على مفتاح خاص بها في بلاطة «DENON Inputs». أوقف الكل إن لم تُرد مفاتيح مداخل.',
+  stH: 'محطات HEOS',
+  mdH: 'أوضاع الصوت التي أبلغ عنها جهاز الاستقبال',
+  volH: 'مخفّت مستوى الصوت',
+  volD: 'يضيف بلاطة مصباح إلى Apple Home: السطوع = مستوى الصوت، تشغيل/إيقاف = كتم. افتح السهم ▾ لتغيير الاسم أو تحديد أقصى مستوى للصوت (100% في Home يساوي هذه القيمة). تغيير الاسم ينشئ بلاطة جديدة.',
+  exH: 'إضافات',
+  exD: 'كلها متوقفة حتى تشغّلها. افتح السهم ▾ للخيارات.',
+  tplH: 'مجموعات أوضاع الصوت الجاهزة',
+  tplD: 'شغّل أو أوقف المجموعات والأوضاع، اضغط على اسم أو على القلم ✎ لتغييره، وافتح السهم ▾ تحت أي وضع لمستوى الصوت (لا يتجاوز أقصى مستوى لديك) والإعدادات اليدوية. تغيير اسم <b>مجموعة</b> ينشئ بلاطة جديدة ويكسر أتمتتها. المجموعات التي تحمل اسم مجموعاتك تُتخطى.',
+  saveHint: 'اضغط <b>Save</b> وأعد تشغيل Homebridge للتطبيق.',
+  rename: 'تغيير الاسم',
+  settings: 'الإعدادات',
+  maxVol: 'أقصى مستوى للصوت (1-98)',
+  minutes: 'الدقائق (1-120، مفصولة بفواصل)',
+  toneD: 'بلاطات مصباح في Apple Home للجهير والحاد والسابوفر. السطوع هو المستوى، و50% يعني محايد (0 dB). افتح ▾ لاختيار أيٍّ من الثلاثة تُضاف.',
+  sleepD: 'مفتاح لكل مدة (الافتراضي 30 و60 و90 دقيقة). التشغيل يبدأ مؤقت النوم في الجهاز والإيقاف يلغيه. افتح ▾ لتغيير المدد.',
+  pbD: 'تشغيل HEOS: مفاتيح تشغيل/إيقاف مؤقت والتالي والسابق ومفتاح «قيد التشغيل» (الأغنية تظهر أيضًا في سجل Homebridge). يعمل أثناء التشغيل عبر HEOS.',
+  remoteD: 'أسهم ريموت Apple Home وOK والرجوع والقائمة تتنقل في قائمة الجهاز على الشاشة. بدون هذا لا تعمل أزرار الريموت.',
+  bass: 'الجهير', treble: 'الحاد', sub: 'سابوفر',
+  remote: 'أزرار ريموت Home (أسهم، OK، رجوع، قائمة)',
+  migBtn: 'استخدم المفاتيح بدل مجموعاتي',
+  migSame: 'مطابقة للجاهزة: <b>{x}</b>. بلاطاتها وأتمتتها تبقى كما هي.',
+  migNone: 'لا توجد مجموعة لديك مطابقة لمجموعة جاهزة، لذلك لا يمكن التحويل بأمان.',
+  migKeep: '{x} تبقى مجموعتك الخاصة: {y}.',
+  migGo: 'حوّل الآن',
+  migDone: 'تم. اضغط Save وأعد تشغيل Homebridge.',
+  tplMaster: 'أضف المجموعات الجاهزة إلى Apple Home',
+  tplOwn: 'لديك مجموعات خاصة، لذلك الجاهزة متوقفة حتى تشغّل هذا.',
+  prefix: 'بادئة الاسم',
+  modeVol: 'مستوى الصوت عند الاختيار (0-98)',
+  cmd: 'الأمر (بعد MS)',
+  regex: 'تعبير الحالة',
+  stateless: 'زر بلا حالة',
+  mdHint: 'يُبلغ الجهاز الإضافة عند كل تغيير لوضع الصوت (ريموت، تطبيق Denon، Home). الأوضاع غير الموجودة في أي مجموعة تظهر هنا؛ شغّل واحدًا لإضافته.',
+  mdDone: '{n} موجودة بالفعل في مجموعة.',
+  mdNone: 'لا شيء بعد - غيّر وضع الصوت عدة مرات.',
+  stFav: 'مفضلات HEOS لديك.',
+  stNone: 'لم تُعثر على مفضلات. أضف محطات إلى Favorites في تطبيق HEOS ثم اضغط فحص.',
+  stPress: 'اضغط <b>{x}</b> لرؤية محطاتك.',
+  testing: 'جارٍ الاختبار...',
+  noRecv: 'لم يُعثر على جهاز استقبال. أدخل عنوان IP في الإعدادات أدناه.',
+  scanning: 'جارٍ الفحص...',
+  scanRes: '{host}: {inputs} مداخل، {stations} محطات، {n} جديدة',
+  heosOnly: '(مطلوب للمحطات واسم الطراز فقط)',
+  noAnswer: 'لا يوجد رد'
+},
+fr: {
+  lang: 'Langue',
+  scan: 'Analyser le récepteur maintenant',
+  test: 'Tester la connexion',
+  scanHint: 'L\'analyse liste chaque entrée et favori HEOS trouvé. Les nouveaux sont marqués <b>NEW</b> ; désactivez ce que vous ne voulez pas.',
+  inAmpH: 'Entrées dans la tuile de l\'ampli',
+  inAmpD: 'La liste des entrées de la tuile ampli (Télévision) dans Apple Home.',
+  inSwH: 'Interrupteurs d\'entrée',
+  inSwD: 'Quelles entrées ont aussi leur propre interrupteur dans la tuile « DENON Inputs ». Tout désactiver = aucun interrupteur d\'entrée.',
+  stH: 'Stations HEOS',
+  mdH: 'Modes sonores signalés par le récepteur',
+  volH: 'Variateur de volume',
+  volD: 'Ajoute une tuile lampe dans Apple Home : luminosité = volume, marche/arrêt = sourdine. Ouvrez la flèche ▾ pour renommer ou fixer le volume maximum (100 % dans Home = cette valeur). Renommer crée une nouvelle tuile.',
+  exH: 'Extras',
+  exD: 'Tout est désactivé tant que vous ne l\'activez pas. Ouvrez la flèche ▾ pour les options.',
+  tplH: 'Groupes de modes sonores prêts à l\'emploi',
+  tplD: 'Activez ou désactivez groupes et modes, touchez un nom ou son crayon ✎ pour le renommer, et ouvrez la flèche ▾ sous un mode pour son volume (jamais au-dessus de votre maximum) et les réglages manuels. Renommer un <b>groupe</b> crée une nouvelle tuile et casse ses automatisations. Les groupes portant le nom de vos propres groupes sont ignorés.',
+  saveHint: 'Appuyez sur <b>Save</b> et redémarrez Homebridge pour appliquer.',
+  rename: 'Renommer',
+  settings: 'Réglages',
+  maxVol: 'Volume maximum (1-98)',
+  minutes: 'Minutes (1-120, séparées par des virgules)',
+  toneD: 'Tuiles lampe dans Apple Home pour les graves, aigus et caisson. La luminosité est le niveau, 50 % = neutre (0 dB). Ouvrez ▾ pour choisir lesquels ajouter.',
+  sleepD: 'Un interrupteur par durée (30, 60, 90 minutes par défaut). L\'activer lance la minuterie de veille du récepteur, le désactiver l\'annule. Ouvrez ▾ pour changer les durées.',
+  pbD: 'Lecture HEOS : lecture/pause, suivant, précédent et « En cours de lecture » (le titre figure aussi dans le journal Homebridge). Fonctionne pendant une lecture HEOS.',
+  remoteD: 'Les flèches, OK, retour et menu de la télécommande dans Apple Home naviguent dans le menu à l\'écran du récepteur. Sans cela, les boutons ne font rien.',
+  bass: 'Graves', treble: 'Aigus', sub: 'Caisson de basses',
+  remote: 'Boutons de la télécommande Home (flèches, OK, retour, menu)',
+  migBtn: 'Utiliser des interrupteurs à la place de mes groupes',
+  migSame: 'Identiques aux groupes prêts à l\'emploi : <b>{x}</b>. Leurs tuiles et automatisations restent telles quelles.',
+  migNone: 'Aucun de vos groupes n\'est identique à un groupe prêt à l\'emploi ; on ne peut donc rien convertir sans risque.',
+  migKeep: '{x} reste votre propre groupe : {y}.',
+  migGo: 'Convertir maintenant',
+  migDone: 'Terminé. Appuyez sur Save et redémarrez Homebridge.',
+  tplMaster: 'Ajouter les groupes prêts à l\'emploi à Apple Home',
+  tplOwn: 'Vous avez vos propres groupes ; les groupes prêts à l\'emploi sont donc désactivés tant que vous n\'activez pas ceci.',
+  prefix: 'Préfixe du nom',
+  modeVol: 'Volume à la sélection (0-98)',
+  cmd: 'Commande (après MS)',
+  regex: 'Regex d\'état',
+  stateless: 'Bouton sans état',
+  mdHint: 'Le récepteur informe le plugin à chaque changement de mode sonore (télécommande, appli Denon, Home). Les modes absents de tout groupe s\'affichent ici ; activez-en un pour l\'ajouter.',
+  mdDone: '{n} déjà dans un groupe.',
+  mdNone: 'Rien pour l\'instant - changez plusieurs fois de mode sonore.',
+  stFav: 'Vos favoris HEOS.',
+  stNone: 'Aucun favori trouvé. Ajoutez des stations aux Favoris dans l\'appli HEOS, puis lancez l\'analyse.',
+  stPress: 'Appuyez sur <b>{x}</b> pour voir vos stations.',
+  testing: 'Test en cours...',
+  noRecv: 'Aucun récepteur trouvé. Saisissez son IP dans les réglages ci-dessous.',
+  scanning: 'Analyse en cours...',
+  scanRes: '{host} : {inputs} entrées, {stations} stations, {n} nouvelles',
+  heosOnly: '(nécessaire seulement pour les stations et le nom du modèle)',
+  noAnswer: 'pas de réponse'
+},
+de: {
+  lang: 'Sprache',
+  scan: 'Receiver jetzt scannen',
+  test: 'Verbindung testen',
+  scanHint: 'Der Scan listet jeden Eingang und jeden HEOS-Favoriten auf. Neue sind mit <b>NEW</b> markiert; schalten Sie aus, was Sie nicht wollen.',
+  inAmpH: 'Eingänge in der Verstärker-Kachel',
+  inAmpD: 'Die Eingangsliste der Verstärker-Kachel (Fernseher) in Apple Home.',
+  inSwH: 'Eingangsschalter',
+  inSwD: 'Welche Eingänge zusätzlich einen eigenen Schalter in der Kachel „DENON Inputs“ bekommen. Alles aus = keine Eingangsschalter.',
+  stH: 'HEOS-Sender',
+  mdH: 'Vom Receiver gemeldete Klangmodi',
+  volH: 'Lautstärke-Dimmer',
+  volD: 'Fügt Apple Home eine Lampen-Kachel hinzu: Helligkeit = Lautstärke, Ein/Aus = Stumm. Öffnen Sie den Pfeil ▾, um umzubenennen oder die maximale Lautstärke zu setzen (100 % in Home entspricht diesem Wert). Umbenennen erstellt eine neue Kachel.',
+  exH: 'Extras',
+  exD: 'Alles aus, bis Sie es einschalten. Öffnen Sie den Pfeil ▾ für die Optionen.',
+  tplH: 'Fertige Klangmodus-Gruppen',
+  tplD: 'Gruppen und Modi ein- oder ausschalten, auf einen Namen oder den Stift ✎ tippen zum Umbenennen und unter einem Modus den Pfeil ▾ öffnen für Lautstärke (nie über Ihrem Maximum) und manuelle Einstellungen. Das Umbenennen einer <b>Gruppe</b> erstellt eine neue Kachel und bricht deren Automationen. Gruppen mit dem Namen Ihrer eigenen Gruppen werden übersprungen.',
+  saveHint: '<b>Save</b> drücken und Homebridge neu starten, um zu übernehmen.',
+  rename: 'Umbenennen',
+  settings: 'Einstellungen',
+  maxVol: 'Maximale Lautstärke (1-98)',
+  minutes: 'Minuten (1-120, durch Komma getrennt)',
+  toneD: 'Lampen-Kacheln in Apple Home für Bass, Höhen und Subwoofer. Die Helligkeit ist der Pegel, 50 % = neutral (0 dB). Öffnen Sie ▾, um zu wählen, welche hinzugefügt werden.',
+  sleepD: 'Ein Schalter pro Zeit (Standard 30, 60, 90 Minuten). Einschalten startet den Sleep-Timer des Receivers, Ausschalten bricht ihn ab. Öffnen Sie ▾, um die Zeiten zu ändern.',
+  pbD: 'HEOS-Wiedergabe: Schalter für Wiedergabe/Pause, Weiter und Zurück sowie „Läuft gerade“ (der Titel steht auch im Homebridge-Log). Funktioniert, solange etwas über HEOS läuft.',
+  remoteD: 'Pfeile, OK, Zurück und Menü der Fernbedienung in Apple Home steuern das Bildschirmmenü des Receivers. Ohne dies tun die Tasten nichts.',
+  bass: 'Bass', treble: 'Höhen', sub: 'Subwoofer',
+  remote: 'Home-Fernbedienungstasten (Pfeile, OK, Zurück, Menü)',
+  migBtn: 'Schalter statt meiner eigenen Gruppen verwenden',
+  migSame: 'Identisch mit den fertigen: <b>{x}</b>. Ihre Kacheln und Automationen bleiben unverändert.',
+  migNone: 'Keine Ihrer Gruppen ist mit einer fertigen identisch, daher kann nichts sicher umgestellt werden.',
+  migKeep: '{x} bleibt Ihre eigene Gruppe: {y}.',
+  migGo: 'Jetzt umstellen',
+  migDone: 'Fertig. Save drücken und Homebridge neu starten.',
+  tplMaster: 'Fertige Gruppen zu Apple Home hinzufügen',
+  tplOwn: 'Sie haben eigene Gruppen, daher sind die fertigen aus, bis Sie dies einschalten.',
+  prefix: 'Namenspräfix',
+  modeVol: 'Lautstärke bei Auswahl (0-98)',
+  cmd: 'Befehl (nach MS)',
+  regex: 'Status-Regex',
+  stateless: 'Taste ohne Status',
+  mdHint: 'Der Receiver meldet dem Plugin jeden Wechsel des Klangmodus (Fernbedienung, Denon-App, Home). Modi, die in keiner Gruppe sind, erscheinen hier; einschalten zum Hinzufügen.',
+  mdDone: '{n} bereits in einer Gruppe.',
+  mdNone: 'Noch nichts - wechseln Sie ein paar Mal den Klangmodus.',
+  stFav: 'Ihre HEOS-Favoriten.',
+  stNone: 'Keine Favoriten gefunden. Fügen Sie in der HEOS-App Sender zu den Favoriten hinzu und scannen Sie erneut.',
+  stPress: 'Drücken Sie <b>{x}</b>, um Ihre Sender zu sehen.',
+  testing: 'Teste...',
+  noRecv: 'Kein Receiver gefunden. Geben Sie unten in den Einstellungen die IP ein.',
+  scanning: 'Scanne...',
+  scanRes: '{host}: {inputs} Eingänge, {stations} Sender, {n} neu',
+  heosOnly: '(nur für Sender und Modellnamen nötig)',
+  noAnswer: 'keine Antwort'
+},
+es: {
+  lang: 'Idioma',
+  scan: 'Buscar en el receptor ahora',
+  test: 'Probar conexión',
+  scanHint: 'La búsqueda lista cada entrada y favorito de HEOS. Los nuevos llevan la marca <b>NEW</b>; desactive lo que no quiera.',
+  inAmpH: 'Entradas dentro del icono del amplificador',
+  inAmpD: 'La lista de entradas del icono del amplificador (Televisión) en Apple Home.',
+  inSwH: 'Interruptores de entrada',
+  inSwD: 'Qué entradas tienen además su propio interruptor en el icono «DENON Inputs». Todo apagado = sin interruptores de entrada.',
+  stH: 'Emisoras HEOS',
+  mdH: 'Modos de sonido informados por el receptor',
+  volH: 'Regulador de volumen',
+  volD: 'Añade un icono de lámpara a Apple Home: brillo = volumen, encendido/apagado = silencio. Abra la flecha ▾ para renombrar o fijar el volumen máximo (100 % en Home equivale a este valor). Renombrar crea un icono nuevo.',
+  exH: 'Extras',
+  exD: 'Todo apagado hasta que lo active. Abra la flecha ▾ para las opciones.',
+  tplH: 'Grupos de modos de sonido predefinidos',
+  tplD: 'Active o desactive grupos y modos, toque un nombre o su lápiz ✎ para renombrarlo y abra la flecha ▾ bajo un modo para su volumen (nunca por encima de su máximo) y ajustes manuales. Renombrar un <b>grupo</b> crea un icono nuevo y rompe sus automatizaciones. Los grupos con el mismo nombre que los suyos se omiten.',
+  saveHint: 'Pulse <b>Save</b> y reinicie Homebridge para aplicar.',
+  rename: 'Renombrar',
+  settings: 'Ajustes',
+  maxVol: 'Volumen máximo (1-98)',
+  minutes: 'Minutos (1-120, separados por comas)',
+  toneD: 'Iconos de lámpara en Apple Home para graves, agudos y subwoofer. El brillo es el nivel, 50 % = plano (0 dB). Abra ▾ para elegir cuáles añadir.',
+  sleepD: 'Un interruptor por tiempo (30, 60 y 90 minutos por defecto). Encenderlo inicia el temporizador de apagado del receptor; apagarlo lo cancela. Abra ▾ para cambiar los tiempos.',
+  pbD: 'Reproducción HEOS: interruptores de reproducir/pausa, siguiente y anterior, y «En reproducción» (la canción también aparece en el registro de Homebridge). Funciona mientras suena algo por HEOS.',
+  remoteD: 'Las flechas, OK, atrás y menú del mando en Apple Home navegan por el menú en pantalla del receptor. Sin esto los botones no hacen nada.',
+  bass: 'Graves', treble: 'Agudos', sub: 'Subwoofer',
+  remote: 'Botones del mando de Home (flechas, OK, atrás, menú)',
+  migBtn: 'Usar interruptores en lugar de mis grupos',
+  migSame: 'Iguales a los predefinidos: <b>{x}</b>. Sus iconos y automatizaciones se mantienen.',
+  migNone: 'Ninguno de sus grupos es igual a uno predefinido, así que no se puede cambiar con seguridad.',
+  migKeep: '{x} sigue siendo su propio grupo: {y}.',
+  migGo: 'Cambiar ahora',
+  migDone: 'Hecho. Pulse Save y reinicie Homebridge.',
+  tplMaster: 'Añadir los grupos predefinidos a Apple Home',
+  tplOwn: 'Tiene grupos propios, así que los predefinidos están desactivados hasta que active esto.',
+  prefix: 'Prefijo del nombre',
+  modeVol: 'Volumen al seleccionar (0-98)',
+  cmd: 'Comando (tras MS)',
+  regex: 'Regex de estado',
+  stateless: 'Botón sin estado',
+  mdHint: 'El receptor avisa al plugin cada vez que cambia el modo de sonido (mando, app Denon, Home). Los modos que no están en ningún grupo aparecen aquí; active uno para añadirlo.',
+  mdDone: '{n} ya en un grupo.',
+  mdNone: 'Aún nada - cambie el modo de sonido varias veces.',
+  stFav: 'Sus favoritos de HEOS.',
+  stNone: 'No se encontraron favoritos. Añada emisoras a Favoritos en la app HEOS y vuelva a buscar.',
+  stPress: 'Pulse <b>{x}</b> para ver sus emisoras.',
+  testing: 'Probando...',
+  noRecv: 'No se encontró ningún receptor. Introduzca su IP en los ajustes de abajo.',
+  scanning: 'Buscando...',
+  scanRes: '{host}: {inputs} entradas, {stations} emisoras, {n} nuevas',
+  heosOnly: '(solo necesario para emisoras y nombre del modelo)',
+  noAnswer: 'sin respuesta'
+},
+pt: {
+  lang: 'Idioma',
+  scan: 'Analisar o receiver agora',
+  test: 'Testar conexão',
+  scanHint: 'A análise lista cada entrada e favorito HEOS encontrado. Os novos são marcados com <b>NEW</b>; desative o que não quiser.',
+  inAmpH: 'Entradas dentro do bloco do amplificador',
+  inAmpD: 'A lista de entradas do bloco do amplificador (Televisão) no Apple Home.',
+  inSwH: 'Interruptores de entrada',
+  inSwD: 'Quais entradas também ganham um interruptor próprio no bloco «DENON Inputs». Tudo desligado = sem interruptores de entrada.',
+  stH: 'Estações HEOS',
+  mdH: 'Modos de som informados pelo receiver',
+  volH: 'Dimmer de volume',
+  volD: 'Adiciona um bloco de lâmpada ao Apple Home: brilho = volume, ligar/desligar = mudo. Abra a seta ▾ para renomear ou definir o volume máximo (100% no Home equivale a este valor). Renomear cria um bloco novo.',
+  exH: 'Extras',
+  exD: 'Tudo desligado até você ativar. Abra a seta ▾ para as opções.',
+  tplH: 'Grupos de modos de som prontos',
+  tplD: 'Ligue ou desligue grupos e modos, toque num nome ou no lápis ✎ para renomear e abra a seta ▾ sob um modo para o volume (nunca acima do seu máximo) e ajustes manuais. Renomear um <b>grupo</b> cria um bloco novo e quebra suas automações. Grupos com o mesmo nome dos seus são ignorados.',
+  saveHint: 'Pressione <b>Save</b> e reinicie o Homebridge para aplicar.',
+  rename: 'Renomear',
+  settings: 'Configurações',
+  maxVol: 'Volume máximo (1-98)',
+  minutes: 'Minutos (1-120, separados por vírgula)',
+  toneD: 'Blocos de lâmpada no Apple Home para graves, agudos e subwoofer. O brilho é o nível, 50% = neutro (0 dB). Abra ▾ para escolher quais adicionar.',
+  sleepD: 'Um interruptor por tempo (padrão 30, 60 e 90 minutos). Ligar inicia o timer de desligamento do receiver; desligar cancela. Abra ▾ para mudar os tempos.',
+  pbD: 'Reprodução HEOS: interruptores de reproduzir/pausar, próxima e anterior e «Tocando agora» (a música também aparece no log do Homebridge). Funciona enquanto algo toca pelo HEOS.',
+  remoteD: 'As setas, OK, voltar e menu do controle no Apple Home navegam no menu na tela do receiver. Sem isso os botões não fazem nada.',
+  bass: 'Graves', treble: 'Agudos', sub: 'Subwoofer',
+  remote: 'Botões do controle do Home (setas, OK, voltar, menu)',
+  migBtn: 'Usar interruptores em vez dos meus grupos',
+  migSame: 'Iguais aos prontos: <b>{x}</b>. Seus blocos e automações permanecem como estão.',
+  migNone: 'Nenhum dos seus grupos é igual a um pronto, então nada pode ser trocado com segurança.',
+  migKeep: '{x} continua sendo seu grupo: {y}.',
+  migGo: 'Trocar agora',
+  migDone: 'Pronto. Pressione Save e reinicie o Homebridge.',
+  tplMaster: 'Adicionar os grupos prontos ao Apple Home',
+  tplOwn: 'Você tem grupos próprios, então os prontos ficam desligados até você ativar isto.',
+  prefix: 'Prefixo do nome',
+  modeVol: 'Volume ao selecionar (0-98)',
+  cmd: 'Comando (após MS)',
+  regex: 'Regex de status',
+  stateless: 'Botão sem status',
+  mdHint: 'O receiver avisa o plugin a cada mudança de modo de som (controle, app Denon, Home). Modos que não estão em nenhum grupo aparecem aqui; ative um para adicioná-lo.',
+  mdDone: '{n} já em um grupo.',
+  mdNone: 'Ainda nada - mude o modo de som algumas vezes.',
+  stFav: 'Seus favoritos do HEOS.',
+  stNone: 'Nenhum favorito encontrado. Adicione estações aos Favoritos no app HEOS e analise de novo.',
+  stPress: 'Pressione <b>{x}</b> para ver suas estações.',
+  testing: 'Testando...',
+  noRecv: 'Nenhum receiver encontrado. Digite o IP nas configurações abaixo.',
+  scanning: 'Analisando...',
+  scanRes: '{host}: {inputs} entradas, {stations} estações, {n} novas',
+  heosOnly: '(necessário apenas para estações e nome do modelo)',
+  noAnswer: 'sem resposta'
+},
+ru: {
+  lang: 'Язык',
+  scan: 'Сканировать ресивер сейчас',
+  test: 'Проверить соединение',
+  scanHint: 'Сканирование показывает все найденные входы и избранное HEOS. Новые помечены <b>NEW</b>; отключите ненужное.',
+  inAmpH: 'Входы в плитке усилителя',
+  inAmpD: 'Список входов плитки усилителя (телевизора) в Apple Home.',
+  inSwH: 'Переключатели входов',
+  inSwD: 'Какие входы получают ещё и собственный переключатель в плитке «DENON Inputs». Выключите всё, если переключатели входов не нужны.',
+  stH: 'Станции HEOS',
+  mdH: 'Режимы звука, о которых сообщил ресивер',
+  volH: 'Диммер громкости',
+  volD: 'Добавляет в Apple Home плитку-лампу: яркость = громкость, вкл/выкл = без звука. Откройте стрелку ▾, чтобы переименовать или задать максимальную громкость (100% в Home равно этому значению). Переименование создаёт новую плитку.',
+  exH: 'Дополнения',
+  exD: 'Всё выключено, пока вы не включите. Откройте стрелку ▾ для параметров.',
+  tplH: 'Готовые группы режимов звука',
+  tplD: 'Включайте и выключайте группы и режимы, нажмите на имя или карандаш ✎ для переименования, а стрелка ▾ под режимом открывает громкость (не выше вашего максимума) и ручные настройки. Переименование <b>группы</b> создаёт новую плитку и ломает её автоматизации. Группы с именами ваших собственных групп пропускаются.',
+  saveHint: 'Нажмите <b>Save</b> и перезапустите Homebridge, чтобы применить.',
+  rename: 'Переименовать',
+  settings: 'Настройки',
+  maxVol: 'Максимальная громкость (1-98)',
+  minutes: 'Минуты (1-120, через запятую)',
+  toneD: 'Плитки-лампы в Apple Home для низких, высоких и сабвуфера. Яркость — это уровень, 50% = ровно (0 дБ). Откройте ▾, чтобы выбрать, что добавить.',
+  sleepD: 'Один переключатель на каждое время (по умолчанию 30, 60, 90 минут). Включение запускает таймер сна ресивера, выключение отменяет. Откройте ▾, чтобы изменить время.',
+  pbD: 'Воспроизведение HEOS: переключатели «Пуск/Пауза», «Следующий», «Предыдущий» и «Сейчас играет» (песня также в журнале Homebridge). Работает, пока что-то играет через HEOS.',
+  remoteD: 'Стрелки, OK, «Назад» и «Меню» пульта в Apple Home управляют экранным меню ресивера. Без этого кнопки пульта ничего не делают.',
+  bass: 'Низкие', treble: 'Высокие', sub: 'Сабвуфер',
+  remote: 'Кнопки пульта Home (стрелки, OK, назад, меню)',
+  migBtn: 'Использовать переключатели вместо моих групп',
+  migSame: 'Совпадают с готовыми: <b>{x}</b>. Их плитки и автоматизации остаются как есть.',
+  migNone: 'Ни одна из ваших групп не совпадает с готовой, поэтому безопасно перейти нельзя.',
+  migKeep: '{x} остаётся вашей группой: {y}.',
+  migGo: 'Перейти сейчас',
+  migDone: 'Готово. Нажмите Save и перезапустите Homebridge.',
+  tplMaster: 'Добавить готовые группы в Apple Home',
+  tplOwn: 'У вас есть собственные группы, поэтому готовые выключены, пока вы не включите это.',
+  prefix: 'Префикс имени',
+  modeVol: 'Громкость при выборе (0-98)',
+  cmd: 'Команда (после MS)',
+  regex: 'Регулярное выражение статуса',
+  stateless: 'Кнопка без статуса',
+  mdHint: 'Ресивер сообщает плагину при каждой смене режима звука (пульт, приложение Denon, Home). Режимы, которых нет ни в одной группе, показаны здесь; включите, чтобы добавить.',
+  mdDone: '{n} уже в группе.',
+  mdNone: 'Пока ничего - несколько раз смените режим звука.',
+  stFav: 'Ваше избранное HEOS.',
+  stNone: 'Избранное не найдено. Добавьте станции в «Избранное» в приложении HEOS и повторите сканирование.',
+  stPress: 'Нажмите <b>{x}</b>, чтобы увидеть станции.',
+  testing: 'Проверка...',
+  noRecv: 'Ресивер не найден. Введите его IP в настройках ниже.',
+  scanning: 'Сканирование...',
+  scanRes: '{host}: входов — {inputs}, станций — {stations}, новых — {n}',
+  heosOnly: '(нужно только для станций и названия модели)',
+  noAnswer: 'нет ответа'
+},
+uk: {
+  lang: 'Мова',
+  scan: 'Сканувати ресивер зараз',
+  test: 'Перевірити з\'єднання',
+  scanHint: 'Сканування показує всі знайдені входи й обране HEOS. Нові позначено <b>NEW</b>; вимкніть непотрібне.',
+  inAmpH: 'Входи в плитці підсилювача',
+  inAmpD: 'Список входів плитки підсилювача (телевізора) в Apple Home.',
+  inSwH: 'Перемикачі входів',
+  inSwD: 'Які входи отримують ще й власний перемикач у плитці «DENON Inputs». Вимкніть усе, якщо перемикачі входів не потрібні.',
+  stH: 'Станції HEOS',
+  mdH: 'Режими звуку, про які повідомив ресивер',
+  volH: 'Димер гучності',
+  volD: 'Додає в Apple Home плитку-лампу: яскравість = гучність, увімк./вимк. = без звуку. Відкрийте стрілку ▾, щоб перейменувати або задати максимальну гучність (100% у Home дорівнює цьому значенню). Перейменування створює нову плитку.',
+  exH: 'Додатки',
+  exD: 'Усе вимкнено, доки ви не ввімкнете. Відкрийте стрілку ▾ для параметрів.',
+  tplH: 'Готові групи режимів звуку',
+  tplD: 'Вмикайте й вимикайте групи та режими, торкніться імені або олівця ✎ для перейменування, а стрілка ▾ під режимом відкриває гучність (не вище вашого максимуму) і ручні налаштування. Перейменування <b>групи</b> створює нову плитку й ламає її автоматизації. Групи з іменами ваших власних груп пропускаються.',
+  saveHint: 'Натисніть <b>Save</b> і перезапустіть Homebridge, щоб застосувати.',
+  rename: 'Перейменувати',
+  settings: 'Налаштування',
+  maxVol: 'Максимальна гучність (1-98)',
+  minutes: 'Хвилини (1-120, через кому)',
+  toneD: 'Плитки-лампи в Apple Home для низьких, високих і сабвуфера. Яскравість — це рівень, 50% = рівно (0 дБ). Відкрийте ▾, щоб вибрати, що додати.',
+  sleepD: 'Один перемикач на кожен час (типово 30, 60, 90 хвилин). Увімкнення запускає таймер сну ресивера, вимкнення скасовує. Відкрийте ▾, щоб змінити час.',
+  pbD: 'Відтворення HEOS: перемикачі «Пуск/Пауза», «Наступний», «Попередній» і «Зараз грає» (пісня також у журналі Homebridge). Працює, поки щось грає через HEOS.',
+  remoteD: 'Стрілки, OK, «Назад» і «Меню» пульта в Apple Home керують екранним меню ресивера. Без цього кнопки пульта нічого не роблять.',
+  bass: 'Низькі', treble: 'Високі', sub: 'Сабвуфер',
+  remote: 'Кнопки пульта Home (стрілки, OK, назад, меню)',
+  migBtn: 'Використовувати перемикачі замість моїх груп',
+  migSame: 'Збігаються з готовими: <b>{x}</b>. Їхні плитки й автоматизації залишаються як є.',
+  migNone: 'Жодна з ваших груп не збігається з готовою, тому безпечно перейти не можна.',
+  migKeep: '{x} залишається вашою групою: {y}.',
+  migGo: 'Перейти зараз',
+  migDone: 'Готово. Натисніть Save і перезапустіть Homebridge.',
+  tplMaster: 'Додати готові групи в Apple Home',
+  tplOwn: 'У вас є власні групи, тому готові вимкнені, доки ви не ввімкнете це.',
+  prefix: 'Префікс імені',
+  modeVol: 'Гучність при виборі (0-98)',
+  cmd: 'Команда (після MS)',
+  regex: 'Регулярний вираз статусу',
+  stateless: 'Кнопка без статусу',
+  mdHint: 'Ресивер повідомляє плагіну про кожну зміну режиму звуку (пульт, застосунок Denon, Home). Режими, яких немає в жодній групі, показано тут; увімкніть, щоб додати.',
+  mdDone: '{n} уже в групі.',
+  mdNone: 'Поки нічого - кілька разів змініть режим звуку.',
+  stFav: 'Ваше обране HEOS.',
+  stNone: 'Обране не знайдено. Додайте станції в «Обране» в застосунку HEOS і повторіть сканування.',
+  stPress: 'Натисніть <b>{x}</b>, щоб побачити станції.',
+  testing: 'Перевірка...',
+  noRecv: 'Ресивер не знайдено. Введіть його IP у налаштуваннях нижче.',
+  scanning: 'Сканування...',
+  scanRes: '{host}: входів — {inputs}, станцій — {stations}, нових — {n}',
+  heosOnly: '(потрібно лише для станцій і назви моделі)',
+  noAnswer: 'немає відповіді'
+},
+el: {
+  lang: 'Γλώσσα',
+  scan: 'Σάρωση του δέκτη τώρα',
+  test: 'Δοκιμή σύνδεσης',
+  scanHint: 'Η σάρωση εμφανίζει κάθε είσοδο και αγαπημένο HEOS. Τα νέα επισημαίνονται με <b>NEW</b>· απενεργοποιήστε όσα δεν θέλετε.',
+  inAmpH: 'Είσοδοι μέσα στο πλακίδιο του ενισχυτή',
+  inAmpD: 'Η λίστα εισόδων του πλακιδίου του ενισχυτή (Τηλεόραση) στο Apple Home.',
+  inSwH: 'Διακόπτες εισόδων',
+  inSwD: 'Ποιες είσοδοι αποκτούν και δικό τους διακόπτη στο πλακίδιο «DENON Inputs». Απενεργοποιήστε όλα για να μην υπάρχουν διακόπτες εισόδων.',
+  stH: 'Σταθμοί HEOS',
+  mdH: 'Λειτουργίες ήχου που ανέφερε ο δέκτης',
+  volH: 'Ρυθμιστής έντασης',
+  volD: 'Προσθέτει ένα πλακίδιο λάμπας στο Apple Home: φωτεινότητα = ένταση, ενεργοποίηση/απενεργοποίηση = σίγαση. Ανοίξτε το βέλος ▾ για μετονομασία ή για τη μέγιστη ένταση (το 100% στο Home ισούται με αυτή την τιμή). Η μετονομασία δημιουργεί νέο πλακίδιο.',
+  exH: 'Επιπλέον',
+  exD: 'Όλα είναι απενεργοποιημένα μέχρι να τα ενεργοποιήσετε. Ανοίξτε το βέλος ▾ για τις επιλογές.',
+  tplH: 'Έτοιμες ομάδες λειτουργιών ήχου',
+  tplD: 'Ενεργοποιήστε ή απενεργοποιήστε ομάδες και λειτουργίες, πατήστε ένα όνομα ή το μολύβι ✎ για μετονομασία και ανοίξτε το βέλος ▾ κάτω από μια λειτουργία για ένταση (ποτέ πάνω από το μέγιστό σας) και χειροκίνητες ρυθμίσεις. Η μετονομασία μιας <b>ομάδας</b> δημιουργεί νέο πλακίδιο και σπάει τους αυτοματισμούς της. Ομάδες με το όνομα των δικών σας παραλείπονται.',
+  saveHint: 'Πατήστε <b>Save</b> και επανεκκινήστε το Homebridge για εφαρμογή.',
+  rename: 'Μετονομασία',
+  settings: 'Ρυθμίσεις',
+  maxVol: 'Μέγιστη ένταση (1-98)',
+  minutes: 'Λεπτά (1-120, χωρισμένα με κόμμα)',
+  toneD: 'Πλακίδια λάμπας στο Apple Home για μπάσα, πρίμα και υπογούφερ. Η φωτεινότητα είναι το επίπεδο, 50% = ουδέτερο (0 dB). Ανοίξτε ▾ για να επιλέξετε ποια θα προστεθούν.',
+  sleepD: 'Ένας διακόπτης ανά διάρκεια (προεπιλογή 30, 60, 90 λεπτά). Η ενεργοποίηση ξεκινά το χρονόμετρο ύπνου του δέκτη, η απενεργοποίηση το ακυρώνει. Ανοίξτε ▾ για αλλαγή των χρόνων.',
+  pbD: 'Αναπαραγωγή HEOS: διακόπτες Αναπαραγωγή/Παύση, Επόμενο, Προηγούμενο και «Παίζει τώρα» (το τραγούδι φαίνεται και στο αρχείο καταγραφής του Homebridge). Λειτουργεί όσο παίζει κάτι μέσω HEOS.',
+  remoteD: 'Τα βέλη, το OK, η επιστροφή και το μενού του τηλεχειριστηρίου στο Apple Home πλοηγούν στο μενού οθόνης του δέκτη. Χωρίς αυτό τα κουμπιά δεν κάνουν τίποτα.',
+  bass: 'Μπάσα', treble: 'Πρίμα', sub: 'Υπογούφερ',
+  remote: 'Κουμπιά τηλεχειριστηρίου Home (βέλη, OK, πίσω, μενού)',
+  migBtn: 'Χρήση διακοπτών αντί για τις δικές μου ομάδες',
+  migSame: 'Ίδιες με τις έτοιμες: <b>{x}</b>. Τα πλακίδια και οι αυτοματισμοί τους μένουν όπως είναι.',
+  migNone: 'Καμία από τις ομάδες σας δεν είναι ίδια με έτοιμη, άρα δεν γίνεται ασφαλής αλλαγή.',
+  migKeep: 'Η {x} μένει ως δική σας ομάδα: {y}.',
+  migGo: 'Αλλαγή τώρα',
+  migDone: 'Έτοιμο. Πατήστε Save και επανεκκινήστε το Homebridge.',
+  tplMaster: 'Προσθήκη των έτοιμων ομάδων στο Apple Home',
+  tplOwn: 'Έχετε δικές σας ομάδες, οπότε οι έτοιμες είναι απενεργοποιημένες μέχρι να το ενεργοποιήσετε.',
+  prefix: 'Πρόθεμα ονόματος',
+  modeVol: 'Ένταση κατά την επιλογή (0-98)',
+  cmd: 'Εντολή (μετά το MS)',
+  regex: 'Regex κατάστασης',
+  stateless: 'Κουμπί χωρίς κατάσταση',
+  mdHint: 'Ο δέκτης ενημερώνει το πρόσθετο σε κάθε αλλαγή λειτουργίας ήχου (τηλεχειριστήριο, εφαρμογή Denon, Home). Οι λειτουργίες που δεν ανήκουν σε καμία ομάδα εμφανίζονται εδώ· ενεργοποιήστε μία για να την προσθέσετε.',
+  mdDone: '{n} ήδη σε ομάδα.',
+  mdNone: 'Τίποτα ακόμα - αλλάξτε λειτουργία ήχου μερικές φορές.',
+  stFav: 'Τα αγαπημένα σας HEOS.',
+  stNone: 'Δεν βρέθηκαν αγαπημένα. Προσθέστε σταθμούς στα Αγαπημένα της εφαρμογής HEOS και σαρώστε ξανά.',
+  stPress: 'Πατήστε <b>{x}</b> για να δείτε τους σταθμούς σας.',
+  testing: 'Δοκιμή...',
+  noRecv: 'Δεν βρέθηκε δέκτης. Εισαγάγετε την IP του στις ρυθμίσεις παρακάτω.',
+  scanning: 'Σάρωση...',
+  scanRes: '{host}: {inputs} είσοδοι, {stations} σταθμοί, {n} νέα',
+  heosOnly: '(χρειάζεται μόνο για σταθμούς και όνομα μοντέλου)',
+  noAnswer: 'καμία απάντηση'
+},
+ka: {
+  lang: 'ენა',
+  scan: 'რესივერის სკანირება ახლა',
+  test: 'კავშირის შემოწმება',
+  scanHint: 'სკანირება აჩვენებს ყველა შესასვლელსა და HEOS-ის ფავორიტს. ახალი აღნიშნულია <b>NEW</b>-ით; გამორთეთ, რაც არ გინდათ.',
+  inAmpH: 'შესასვლელები გამაძლიერებლის ფილაში',
+  inAmpD: 'გამაძლიერებლის (ტელევიზორის) ფილის შესასვლელების სია Apple Home-ში.',
+  inSwH: 'შესასვლელების გადამრთველები',
+  inSwD: 'რომელ შესასვლელებს ექნება საკუთარი გადამრთველიც «DENON Inputs» ფილაში. გამორთეთ ყველა, თუ გადამრთველები არ გჭირდებათ.',
+  stH: 'HEOS სადგურები',
+  mdH: 'ხმის რეჟიმები, რომლებიც რესივერმა გამოაცხადა',
+  volH: 'ხმის დიმერი',
+  volD: 'ამატებს Apple Home-ში ნათურის ფილას: სიკაშკაშე = ხმა, ჩართვა/გამორთვა = დადუმება. გახსენით ისარი ▾ სახელის შესაცვლელად ან მაქსიმალური ხმის დასაყენებლად (Home-ში 100% უდრის ამ მნიშვნელობას). გადარქმევა ქმნის ახალ ფილას.',
+  exH: 'დამატებითი',
+  exD: 'ყველაფერი გამორთულია, სანამ არ ჩართავთ. გახსენით ისარი ▾ პარამეტრებისთვის.',
+  tplH: 'მზა ხმის რეჟიმების ჯგუფები',
+  tplD: 'ჩართეთ ან გამორთეთ ჯგუფები და რეჟიმები, შეეხეთ სახელს ან ფანქარს ✎ გადასარქმევად და გახსენით ისარი ▾ რეჟიმის ქვეშ ხმისა (არასოდეს თქვენს მაქსიმუმზე მეტი) და ხელით პარამეტრებისთვის. <b>ჯგუფის</b> გადარქმევა ქმნის ახალ ფილას და ტეხავს მის ავტომატიზაციებს. თქვენი ჯგუფების სახელის მქონე ჯგუფები გამოტოვებულია.',
+  saveHint: 'დააჭირეთ <b>Save</b>-ს და გადატვირთეთ Homebridge გამოსაყენებლად.',
+  rename: 'გადარქმევა',
+  settings: 'პარამეტრები',
+  maxVol: 'მაქსიმალური ხმა (1-98)',
+  minutes: 'წუთები (1-120, მძიმით გამოყოფილი)',
+  toneD: 'ნათურის ფილები Apple Home-ში ბასის, მაღალი სიხშირეებისა და საბვუფერისთვის. სიკაშკაშე არის დონე, 50% = ნეიტრალური (0 dB). გახსენით ▾ რომელი დაემატოს ასარჩევად.',
+  sleepD: 'თითო გადამრთველი თითო დროზე (ნაგულისხმევი 30, 60, 90 წუთი). ჩართვა იწყებს რესივერის ძილის ტაიმერს, გამორთვა აუქმებს. გახსენით ▾ დროების შესაცვლელად.',
+  pbD: 'HEOS დაკვრა: დაკვრა/პაუზა, შემდეგი, წინა და «ახლა უკრავს» გადამრთველები (სიმღერა ჩანს Homebridge-ის ჟურნალშიც). მუშაობს, სანამ რაღაც უკრავს HEOS-ით.',
+  remoteD: 'Apple Home-ის პულტის ისრები, OK, უკან და მენიუ მართავს რესივერის ეკრანულ მენიუს. ამის გარეშე პულტის ღილაკები არაფერს აკეთებს.',
+  bass: 'ბასი', treble: 'მაღალი სიხშირე', sub: 'საბვუფერი',
+  remote: 'Home-ის პულტის ღილაკები (ისრები, OK, უკან, მენიუ)',
+  migBtn: 'გადამრთველების გამოყენება ჩემი ჯგუფების ნაცვლად',
+  migSame: 'მზა ჯგუფების იდენტური: <b>{x}</b>. მათი ფილები და ავტომატიზაციები უცვლელი რჩება.',
+  migNone: 'თქვენი არცერთი ჯგუფი არ არის მზას იდენტური, ამიტომ უსაფრთხოდ გადასვლა შეუძლებელია.',
+  migKeep: '{x} რჩება თქვენს ჯგუფად: {y}.',
+  migGo: 'გადასვლა ახლა',
+  migDone: 'მზადაა. დააჭირეთ Save-ს და გადატვირთეთ Homebridge.',
+  tplMaster: 'მზა ჯგუფების დამატება Apple Home-ში',
+  tplOwn: 'გაქვთ საკუთარი ჯგუფები, ამიტომ მზა ჯგუფები გამორთულია, სანამ ამას არ ჩართავთ.',
+  prefix: 'სახელის პრეფიქსი',
+  modeVol: 'ხმა არჩევისას (0-98)',
+  cmd: 'ბრძანება (MS-ის შემდეგ)',
+  regex: 'სტატუსის regex',
+  stateless: 'ღილაკი სტატუსის გარეშე',
+  mdHint: 'რესივერი პლაგინს აცნობებს ხმის რეჟიმის ყოველ ცვლილებას (პულტი, Denon-ის აპი, Home). რეჟიმები, რომლებიც არცერთ ჯგუფში არ არის, აქ ჩანს; ჩართეთ დასამატებლად.',
+  mdDone: '{n} უკვე ჯგუფშია.',
+  mdNone: 'ჯერ არაფერია - რამდენჯერმე შეცვალეთ ხმის რეჟიმი.',
+  stFav: 'თქვენი HEOS ფავორიტები.',
+  stNone: 'ფავორიტები ვერ მოიძებნა. დაამატეთ სადგურები HEOS-ის აპის ფავორიტებში და ხელახლა დაასკანირეთ.',
+  stPress: 'დააჭირეთ <b>{x}</b>-ს სადგურების სანახავად.',
+  testing: 'მოწმდება...',
+  noRecv: 'რესივერი ვერ მოიძებნა. შეიყვანეთ მისი IP ქვემოთ პარამეტრებში.',
+  scanning: 'სკანირება...',
+  scanRes: '{host}: {inputs} შესასვლელი, {stations} სადგური, {n} ახალი',
+  heosOnly: '(საჭიროა მხოლოდ სადგურებისა და მოდელის სახელისთვის)',
+  noAnswer: 'პასუხი არ არის'
+},
+hi: {
+  lang: 'भाषा',
+  scan: 'रिसीवर अभी स्कैन करें',
+  test: 'कनेक्शन जाँचें',
+  scanHint: 'स्कैन हर इनपुट और HEOS पसंदीदा दिखाता है। नए <b>NEW</b> से चिह्नित हैं; जो नहीं चाहिए उसे बंद करें।',
+  inAmpH: 'एम्प टाइल के अंदर इनपुट',
+  inAmpD: 'Apple Home में एम्प (टेलीविज़न) टाइल की इनपुट सूची।',
+  inSwH: 'इनपुट स्विच',
+  inSwD: 'किन इनपुट को «DENON Inputs» टाइल में अपना स्विच भी मिले। इनपुट स्विच न चाहिए हों तो सब बंद करें।',
+  stH: 'HEOS स्टेशन',
+  mdH: 'रिसीवर द्वारा बताए गए साउंड मोड',
+  volH: 'वॉल्यूम डिमर',
+  volD: 'Apple Home में लैंप टाइल जोड़ता है: चमक = वॉल्यूम, चालू/बंद = म्यूट। नाम बदलने या अधिकतम वॉल्यूम तय करने के लिए तीर ▾ खोलें (Home में 100% इसी मान के बराबर है)। नाम बदलने से नई टाइल बनती है।',
+  exH: 'अतिरिक्त',
+  exD: 'जब तक आप चालू न करें सब बंद है। विकल्पों के लिए तीर ▾ खोलें।',
+  tplH: 'तैयार साउंड मोड समूह',
+  tplD: 'समूह और मोड चालू/बंद करें, नाम या पेंसिल ✎ पर टैप करके नाम बदलें, और किसी मोड के नीचे तीर ▾ खोलकर उसका वॉल्यूम (आपके अधिकतम से ऊपर कभी नहीं) और मैनुअल सेटिंग देखें। <b>समूह</b> का नाम बदलने से नई टाइल बनती है और उसके ऑटोमेशन टूट जाते हैं। आपके अपने समूहों के नाम वाले समूह छोड़ दिए जाते हैं।',
+  saveHint: 'लागू करने के लिए <b>Save</b> दबाएँ और Homebridge रीस्टार्ट करें।',
+  rename: 'नाम बदलें',
+  settings: 'सेटिंग',
+  maxVol: 'अधिकतम वॉल्यूम (1-98)',
+  minutes: 'मिनट (1-120, अल्पविराम से अलग)',
+  toneD: 'Apple Home में बास, ट्रेबल और सबवूफ़र के लिए लैंप टाइल। चमक स्तर है, 50% = सपाट (0 dB)। कौन-सा जोड़ना है चुनने के लिए ▾ खोलें।',
+  sleepD: 'हर समय के लिए एक स्विच (डिफ़ॉल्ट 30, 60, 90 मिनट)। चालू करने से रिसीवर का स्लीप टाइमर शुरू होता है, बंद करने से रद्द। समय बदलने के लिए ▾ खोलें।',
+  pbD: 'HEOS प्लेबैक: प्ले/पॉज़, अगला, पिछला और «अभी चल रहा है» स्विच (गाना Homebridge लॉग में भी दिखता है)। HEOS से कुछ चलते समय काम करता है।',
+  remoteD: 'Apple Home में रिमोट के तीर, OK, वापस और मेन्यू रिसीवर के ऑन-स्क्रीन मेन्यू में घूमते हैं। इसके बिना रिमोट बटन कुछ नहीं करते।',
+  bass: 'बास', treble: 'ट्रेबल', sub: 'सबवूफ़र',
+  remote: 'Home रिमोट बटन (तीर, OK, वापस, मेन्यू)',
+  migBtn: 'मेरे समूहों की जगह स्विच इस्तेमाल करें',
+  migSame: 'तैयार समूहों जैसे ही: <b>{x}</b>। उनकी टाइल और ऑटोमेशन जैसे हैं वैसे रहेंगे।',
+  migNone: 'आपका कोई समूह तैयार समूह जैसा नहीं है, इसलिए सुरक्षित रूप से बदला नहीं जा सकता।',
+  migKeep: '{x} आपका अपना समूह बना रहेगा: {y}।',
+  migGo: 'अभी बदलें',
+  migDone: 'हो गया। Save दबाएँ और Homebridge रीस्टार्ट करें।',
+  tplMaster: 'तैयार समूह Apple Home में जोड़ें',
+  tplOwn: 'आपके अपने समूह हैं, इसलिए तैयार समूह तब तक बंद हैं जब तक आप इसे चालू न करें।',
+  prefix: 'नाम का उपसर्ग',
+  modeVol: 'चुनने पर वॉल्यूम (0-98)',
+  cmd: 'कमांड (MS के बाद)',
+  regex: 'स्टेटस regex',
+  stateless: 'बिना स्टेटस का बटन',
+  mdHint: 'साउंड मोड बदलने पर हर बार रिसीवर प्लगइन को बताता है (रिमोट, Denon ऐप, Home)। जो मोड किसी समूह में नहीं हैं वे यहाँ दिखते हैं; जोड़ने के लिए चालू करें।',
+  mdDone: '{n} पहले से समूह में हैं।',
+  mdNone: 'अभी कुछ नहीं - साउंड मोड कुछ बार बदलें।',
+  stFav: 'आपके HEOS पसंदीदा।',
+  stNone: 'कोई पसंदीदा नहीं मिला। HEOS ऐप के Favorites में स्टेशन जोड़ें और फिर स्कैन करें।',
+  stPress: 'अपने स्टेशन देखने के लिए <b>{x}</b> दबाएँ।',
+  testing: 'जाँच हो रही है...',
+  noRecv: 'कोई रिसीवर नहीं मिला। नीचे सेटिंग में उसका IP डालें।',
+  scanning: 'स्कैन हो रहा है...',
+  scanRes: '{host}: {inputs} इनपुट, {stations} स्टेशन, {n} नए',
+  heosOnly: '(केवल स्टेशन और मॉडल नाम के लिए ज़रूरी)',
+  noAnswer: 'कोई जवाब नहीं'
+},
+zh: {
+  lang: '语言',
+  scan: '立即扫描接收器',
+  test: '测试连接',
+  scanHint: '扫描会列出找到的所有输入和 HEOS 收藏。新项目标有 <b>NEW</b>；关闭不需要的项目。',
+  inAmpH: '功放磁贴内的输入',
+  inAmpD: 'Apple Home 中功放（电视）磁贴的输入列表。',
+  inSwH: '输入开关',
+  inSwD: '哪些输入还会在“DENON Inputs”磁贴中拥有自己的开关。全部关闭则没有输入开关。',
+  stH: 'HEOS 电台',
+  mdH: '接收器报告的声音模式',
+  volH: '音量调光器',
+  volD: '向 Apple Home 添加一个灯泡磁贴：亮度 = 音量，开/关 = 静音。打开箭头 ▾ 可重命名或设置最大音量（Home 中的 100% 等于该值）。重命名会创建新磁贴。',
+  exH: '附加功能',
+  exD: '开启前全部关闭。打开箭头 ▾ 查看选项。',
+  tplH: '现成的声音模式组',
+  tplD: '开启或关闭组和模式，点按名称或铅笔 ✎ 重命名，并在模式下方打开箭头 ▾ 设置其音量（不会超过您的最大音量）和手动设置。重命名<b>组</b>会创建新磁贴并使其自动化失效。与您自己的组同名的组会被跳过。',
+  saveHint: '按 <b>Save</b> 并重启 Homebridge 以应用。',
+  rename: '重命名',
+  settings: '设置',
+  maxVol: '最大音量（1-98）',
+  minutes: '分钟（1-120，用逗号分隔）',
+  toneD: 'Apple Home 中用于低音、高音和低音炮的灯泡磁贴。亮度即电平，50% = 平直（0 dB）。打开 ▾ 选择要添加的项目。',
+  sleepD: '每个时长一个开关（默认 30、60、90 分钟）。打开会启动接收器的睡眠定时，关闭则取消。打开 ▾ 可更改时长。',
+  pbD: 'HEOS 播放：播放/暂停、下一首、上一首开关和“正在播放”开关（歌曲也会写入 Homebridge 日志）。仅在通过 HEOS 播放时有效。',
+  remoteD: 'Apple Home 遥控器的方向键、OK、返回和菜单可在接收器的屏幕菜单中导航。关闭时遥控器按键无效。',
+  bass: '低音', treble: '高音', sub: '低音炮',
+  remote: 'Home 遥控器按键（方向、OK、返回、菜单）',
+  migBtn: '用开关替代我自己的组',
+  migSame: '与现成组相同：<b>{x}</b>。它们的磁贴和自动化保持不变。',
+  migNone: '您的组都与现成组不同，因此无法安全切换。',
+  migKeep: '{x} 仍作为您自己的组：{y}。',
+  migGo: '立即切换',
+  migDone: '完成。按 Save 并重启 Homebridge。',
+  tplMaster: '将现成组添加到 Apple Home',
+  tplOwn: '您有自己的组，因此现成组保持关闭，直到您开启此项。',
+  prefix: '名称前缀',
+  modeVol: '选择时的音量（0-98）',
+  cmd: '命令（MS 之后）',
+  regex: '状态正则',
+  stateless: '无状态按钮',
+  mdHint: '每次声音模式变化时（遥控器、Denon 应用、Home），接收器都会通知插件。不在任何组中的模式显示在此；开启即可添加。',
+  mdDone: '{n} 个已在组中。',
+  mdNone: '暂无 - 请多切换几次声音模式。',
+  stFav: '您的 HEOS 收藏。',
+  stNone: '未找到收藏。请在 HEOS 应用的收藏中添加电台，然后再扫描。',
+  stPress: '按 <b>{x}</b> 查看您的电台。',
+  testing: '测试中...',
+  noRecv: '未找到接收器。请在下方设置中输入其 IP。',
+  scanning: '扫描中...',
+  scanRes: '{host}：{inputs} 个输入，{stations} 个电台，{n} 个新增',
+  heosOnly: '（仅电台和型号名称需要）',
+  noAnswer: '无响应'
+},
+ja: {
+  lang: '言語',
+  scan: '今すぐレシーバーをスキャン',
+  test: '接続をテスト',
+  scanHint: 'スキャンで見つかったすべての入力と HEOS お気に入りを表示します。新しいものには <b>NEW</b> が付きます。不要なものはオフにしてください。',
+  inAmpH: 'アンプタイル内の入力',
+  inAmpD: 'Apple Home のアンプ（テレビ）タイルの入力リストです。',
+  inSwH: '入力スイッチ',
+  inSwD: '「DENON Inputs」タイルに専用スイッチも作る入力を選びます。入力スイッチが不要なら、すべてオフにします。',
+  stH: 'HEOS ステーション',
+  mdH: 'レシーバーが報告したサウンドモード',
+  volH: 'ボリュームディマー',
+  volD: 'Apple Home にランプタイルを追加します：明るさ = 音量、オン/オフ = ミュート。矢印 ▾ を開くと名前の変更や最大音量の設定ができます（Home の 100% がこの値）。名前を変えると新しいタイルになります。',
+  exH: '追加機能',
+  exD: 'オンにするまですべてオフです。オプションは矢印 ▾ を開いてください。',
+  tplH: '既成のサウンドモードグループ',
+  tplD: 'グループとモードをオン/オフし、名前または鉛筆 ✎ をタップして名前を変更し、モード下の矢印 ▾ で音量（最大音量を超えません）と手動設定を開きます。<b>グループ</b>の名前を変えると新しいタイルになり、オートメーションが壊れます。ご自身のグループと同名のグループはスキップされます。',
+  saveHint: '<b>Save</b> を押して Homebridge を再起動すると反映されます。',
+  rename: '名前を変更',
+  settings: '設定',
+  maxVol: '最大音量（1-98）',
+  minutes: '分（1-120、カンマ区切り）',
+  toneD: 'Apple Home の低音・高音・サブウーファー用ランプタイルです。明るさがレベルで、50% = フラット（0 dB）。追加するものを選ぶには ▾ を開きます。',
+  sleepD: '時間ごとに 1 つのスイッチ（既定は 30・60・90 分）。オンでレシーバーのスリープタイマーが始まり、オフで取り消します。時間を変えるには ▾ を開きます。',
+  pbD: 'HEOS 再生：再生/一時停止、次へ、前へ、および「再生中」スイッチ（曲名は Homebridge のログにも出ます）。HEOS で再生中のみ動作します。',
+  remoteD: 'Apple Home のリモコンの矢印・OK・戻る・メニューで、レシーバーの画面メニューを操作します。オフだとリモコンのボタンは何もしません。',
+  bass: '低音', treble: '高音', sub: 'サブウーファー',
+  remote: 'Home リモコンボタン（矢印、OK、戻る、メニュー）',
+  migBtn: '自分のグループの代わりにスイッチを使う',
+  migSame: '既成グループと同じ：<b>{x}</b>。タイルとオートメーションはそのままです。',
+  migNone: '既成グループと同じものがないため、安全に切り替えられません。',
+  migKeep: '{x} は自分のグループのままです：{y}。',
+  migGo: '今すぐ切り替え',
+  migDone: '完了。Save を押して Homebridge を再起動してください。',
+  tplMaster: '既成グループを Apple Home に追加',
+  tplOwn: '独自のグループがあるため、これをオンにするまで既成グループはオフです。',
+  prefix: '名前のプレフィックス',
+  modeVol: '選択時の音量（0-98）',
+  cmd: 'コマンド（MS の後）',
+  regex: 'ステータス正規表現',
+  stateless: 'ステータスなしボタン',
+  mdHint: 'サウンドモードが変わるたび（リモコン、Denon アプリ、Home）、レシーバーがプラグインに知らせます。どのグループにもないモードがここに表示されます。オンにすると追加されます。',
+  mdDone: '{n} 件はすでにグループ内です。',
+  mdNone: 'まだありません - サウンドモードを数回切り替えてください。',
+  stFav: 'HEOS のお気に入り。',
+  stNone: 'お気に入りが見つかりません。HEOS アプリのお気に入りにステーションを追加してから再度スキャンしてください。',
+  stPress: '<b>{x}</b> を押すとステーションが表示されます。',
+  testing: 'テスト中...',
+  noRecv: 'レシーバーが見つかりません。下の設定で IP を入力してください。',
+  scanning: 'スキャン中...',
+  scanRes: '{host}：入力 {inputs} 件、ステーション {stations} 件、新規 {n} 件',
+  heosOnly: '（ステーションとモデル名にのみ必要）',
+  noAnswer: '応答なし'
+}
+};
+
+</script>
+<script>
   (async () => {
+    let LANG = 'en';
+    function T(id, v) {
+      let t = (OA_I18N[LANG] && OA_I18N[LANG][id]) || OA_I18N.en[id] || id;
+      if (v) Object.keys(v).forEach((k) => { t = t.split('{' + k + '}').join(v[k]); });
+      return t;
+    }
+    function applyStatic() {
+      document.querySelectorAll('[data-i]').forEach((el) => { el.innerHTML = (el.getAttribute('data-p') || '') + T(el.getAttribute('data-i')); });
+      document.getElementById('oa-list').dir = (LANG === 'he' || LANG === 'ar') ? 'rtl' : 'ltr';
+    }
     const KEYS = { inputs: 'hiddenInputs', switches: 'hiddenSwitchInputs', stations: 'hiddenStations' };
     function rowEdit(def, cur, on, onToggle, onRename, cls) {
       const r = document.createElement('div'); r.className = 'oa-row' + (cls ? ' ' + cls : '');
@@ -100,7 +877,7 @@
       const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'oa-name'; inp.value = cur || def; inp.dir = 'auto';
       inp.addEventListener('change', () => { const v = inp.value.trim(); if (!v) inp.value = def; onRename(v && v !== def ? v : undefined); });
       lab.appendChild(inp);
-      const pen = document.createElement('span'); pen.className = 'oa-pen'; pen.textContent = '✎'; pen.title = 'Rename · שינוי שם';
+      const pen = document.createElement('span'); pen.className = 'oa-pen'; pen.textContent = '✎'; pen.title = T('rename');
       pen.addEventListener('click', () => { inp.focus(); if (inp.select) inp.select(); });
       lab.appendChild(pen);
       const w = document.createElement('label'); w.className = 'oa-sw';
@@ -141,7 +918,7 @@
       const r = rowEdit('Denon Volume', v.name, v.enabled === true, (on) => setVol('enabled', on), (n) => setVol('name', n), 'oa-grp');
       const panel = document.createElement('div'); panel.className = 'oa-panel'; panel.style.display = 'none';
       const f = document.createElement('div'); f.className = 'oa-sub';
-      const l = document.createElement('span'); l.textContent = '🔊 Maximum volume · עוצמה מרבית (1-98)'; l.dir = 'auto';
+      const l = document.createElement('span'); l.textContent = '🔊 ' + T('maxVol'); l.dir = 'auto';
       const inp = document.createElement('input'); inp.type = 'number'; inp.className = 'oa-num'; inp.min = '1'; inp.max = '98'; inp.step = '1'; inp.placeholder = '50';
       if (v.limit !== undefined && v.limit !== null && v.limit !== '') inp.value = v.limit;
       inp.addEventListener('change', () => {
@@ -151,7 +928,7 @@
       });
       f.appendChild(l); f.appendChild(inp); panel.appendChild(f);
       const chev = document.createElement('button'); chev.type = 'button'; chev.className = 'oa-chev'; chev.textContent = '▾';
-      chev.title = 'Settings · הגדרות';
+      chev.title = T('settings');
       chev.addEventListener('click', () => {
         const open = panel.style.display === 'none';
         panel.style.display = open ? '' : 'none';
@@ -187,15 +964,15 @@
         f.appendChild(l); f.appendChild(inp);
         return f;
       };
-      const desc = (en, he) => {
+      const desc = (id) => {
         const d = document.createElement('div'); d.className = 'oa-hint'; d.style.margin = '2px 0 8px';
-        d.innerHTML = en + ' · <bdi dir="rtl">' + he + '</bdi>';
+        d.innerHTML = T(id);
         return d;
       };
       const withPanel = (r, panel, d) => {
         panel.className = 'oa-panel'; panel.style.display = 'none';
         const chev = document.createElement('button'); chev.type = 'button'; chev.className = 'oa-chev'; chev.textContent = '▾';
-        chev.title = 'Settings · הגדרות';
+        chev.title = T('settings');
         chev.addEventListener('click', () => { const open = panel.style.display === 'none'; panel.style.display = open ? '' : 'none'; chev.textContent = open ? '▴' : '▾'; });
         r.insertBefore(chev, r.children[1]);
         box.appendChild(r); if (d) box.appendChild(d); box.appendChild(panel);
@@ -203,28 +980,29 @@
       // bass / treble / subwoofer
       const tr = rowEdit('Denon Tone', tone.name, tone.enabled === true, (on) => setCfg(['tone', 'enabled'], on), (n) => setCfg(['tone', 'name'], n), 'oa-grp');
       const tp = document.createElement('div');
-      [['bass', 'Bass · בס'], ['treble', 'Treble · טרבל'], ['sub', 'Subwoofer · סאבוופר']].forEach(([k, lab]) => {
+      ['bass', 'treble', 'sub'].forEach((k) => {
+        const lab = T(k);
         const r = row(lab, tone[k] !== false, (v) => setCfg(['tone', k], v ? undefined : false));
         r.classList.add('oa-sub2'); tp.appendChild(r);
       });
-      withPanel(tr, tp, desc('Lamp tiles in Apple Home for bass, treble and subwoofer. The brightness is the level, 50% is flat (0 dB). Open ▾ to choose which of the three to add.', 'אריחי מנורה ב-Apple Home לבס, לטרבל ולסאבוופר. הבהירות היא הרמה, 50% הוא ישר (0 dB). פתח ▾ כדי לבחור אילו מהשלושה להוסיף.'));
+      withPanel(tr, tp, desc('toneD'));
       // sleep timer
       const sr = rowEdit('Denon Sleep', sleep.name, sleep.enabled === true, (on) => setCfg(['sleep', 'enabled'], on), (n) => setCfg(['sleep', 'name'], n), 'oa-grp');
       const sp = document.createElement('div');
-      sp.appendChild(sub('Minutes (1-120, comma separated) · דקות', Array.isArray(sleep.minutes) ? sleep.minutes.join(', ') : '', '30, 60, 90', (inp) => {
+      sp.appendChild(sub(T('minutes'), Array.isArray(sleep.minutes) ? sleep.minutes.join(', ') : '', '30, 60, 90', (inp) => {
         const list = inp.value.split(/[ ,;]+/).map((x) => Math.round(Number(x))).filter((x) => x >= 1 && x <= 120);
         setCfg(['sleep', 'minutes'], list.length ? Array.from(new Set(list)).slice(0, 8) : undefined);
       }));
-      withPanel(sr, sp, desc('One switch per time (default 30, 60, 90 minutes). Turning one on starts the receiver\'s sleep timer, turning it off cancels it. Open ▾ to change the times.', 'מתג לכל זמן (ברירת מחדל 30, 60, 90 דקות). הדלקה מפעילה את טיימר השינה של המקלט וכיבוי מבטל אותו. פתח ▾ כדי לשנות את הזמנים.'));
+      withPanel(sr, sp, desc('sleepD'));
       // HEOS playback (play/pause, next, previous, now playing)
       const pb = c0.playback || {};
       const pr = rowEdit('Denon Playback', pb.name, pb.enabled === true, (on) => setCfg(['playback', 'enabled'], on), (n) => setCfg(['playback', 'name'], n), 'oa-grp');
       box.appendChild(pr);
-      box.appendChild(desc('HEOS playback: Play / Pause, Next and Previous switches and a Now playing switch (the song is also in the Homebridge log). Works while something plays through HEOS.', 'ניגון HEOS: מתגי הפעלה / השהיה, הבא והקודם ומתג מה מתנגן עכשיו (השיר גם ביומן של Homebridge). עובד כשמתנגן משהו דרך HEOS.'));
+      box.appendChild(desc('pbD'));
       // remote keys
-      const rr = row('📱 Home remote buttons (arrows, OK, back, menu) · כפתורי השלט ב-Home', amp.remote === true, (on) => setCfg(['amp', 'remote'], on ? true : undefined));
+      const rr = row('📱 ' + T('remote'), amp.remote === true, (on) => setCfg(['amp', 'remote'], on ? true : undefined));
       box.appendChild(rr);
-      box.appendChild(desc('The arrows, OK, back and menu of the remote in Apple Home move through the receiver\'s on-screen menu. Without this the remote buttons do nothing.', 'החצים, OK, חזרה ותפריט של השלט ב-Apple Home מנווטים בתפריט שעל המסך של המקלט. בלי זה כפתורי השלט לא עושים כלום.'));
+      box.appendChild(desc('remoteD'));
     }
     function renderTemplates(catalog, c0) {
       const box = document.getElementById('oa-tpl');
@@ -234,7 +1012,7 @@
       if (hasOwn) {
         const mb = document.createElement('div'); mb.className = 'oa-scan';
         const mbtn = document.createElement('button'); mbtn.className = 'oa-btn'; mbtn.type = 'button';
-        mbtn.innerHTML = '🔁 Use switches instead of my own groups · <bdi dir="rtl">עבור למתגים במקום הקבוצות שלי</bdi>';
+        mbtn.textContent = '🔁 ' + T('migBtn');
         const mst = document.createElement('div'); mst.className = 'oa-status'; mst.style.width = '100%';
         mb.appendChild(mbtn); mb.appendChild(mst); box.appendChild(mb);
         mbtn.addEventListener('click', async () => {
@@ -244,18 +1022,16 @@
             const plan = await homebridge.request('/migrate', { groups: cur.groups || [], templates: cur.templates || {} });
             mst.innerHTML = '';
             const info = document.createElement('div');
-            info.innerHTML = (plan.migrate.length
-              ? '✔ Same as the ready-made ones: <b>' + plan.migrate.join(', ') + '</b>. Their tiles and automations stay as they are. · <bdi dir="rtl">זהות לקבוצות המוכנות: <b>' + plan.migrate.join(', ') + '</b>. האריחים והאוטומציות שלהן נשארים כמו שהם.</bdi>'
-              : 'None of your groups is the same as a ready-made one, so nothing can be switched safely. · <bdi dir="rtl">אף קבוצה שלך לא זהה לקבוצה מוכנה, ולכן אי אפשר לעבור בבטחה.</bdi>');
+            info.innerHTML = plan.migrate.length ? T('migSame', { x: plan.migrate.join(', ') }) : T('migNone');
             mst.appendChild(info);
             plan.keep.forEach((k) => {
               const d = document.createElement('div'); d.style.marginTop = '4px';
-              d.textContent = '• ' + k.name + ' stays as your own group: ' + k.reason + '. · נשארת כקבוצה שלך';
+              d.textContent = '• ' + T('migKeep', { x: k.name, y: k.reason });
               d.dir = 'auto'; mst.appendChild(d);
             });
             if (plan.migrate.length) {
               const go = document.createElement('button'); go.className = 'oa-btn'; go.type = 'button'; go.style.marginTop = '8px';
-              go.innerHTML = 'Switch now · <bdi dir="rtl">עבור עכשיו</bdi>';
+              go.textContent = T('migGo');
               go.addEventListener('click', async () => {
                 go.disabled = true;
                 const all = await homebridge.getPluginConfig();
@@ -266,7 +1042,7 @@
                 renderTemplates(catalog, all[0]);
                 const tb = document.getElementById('oa-tpl');
                 const note = document.createElement('div'); note.className = 'oa-status';
-                note.textContent = '✔ Done. Press Save and restart Homebridge. · בוצע. לחץ Save והפעל מחדש את Homebridge.';
+                note.textContent = '✔ ' + T('migDone');
                 tb.insertBefore(note, tb.firstChild);
               });
               mst.appendChild(go);
@@ -276,16 +1052,16 @@
         });
       }
       const masterOn = tc.enabled === true || (tc.enabled === undefined && !hasOwn && c0.useTemplates !== false);
-      const master = row('Add the ready-made groups to Apple Home · הוסף את הקבוצות המוכנות', masterOn, (v) => setTpl(['enabled'], v));
+      const master = row(T('tplMaster'), masterOn, (v) => setTpl(['enabled'], v));
       master.classList.add('oa-grp');
       box.appendChild(master);
       if (hasOwn && tc.enabled === undefined) {
         const h = document.createElement('div'); h.className = 'oa-hint';
-        h.innerHTML = 'You have your own groups, so the ready-made ones are off until you switch this on. · <bdi dir="rtl">יש לך קבוצות משלך, ולכן הקבוצות המוכנות כבויות עד שתדליק.</bdi>';
+        h.innerHTML = T('tplOwn');
         box.appendChild(h);
       }
       const pre = document.createElement('div'); pre.className = 'oa-row';
-      const pl = document.createElement('div'); pl.className = 'oa-lab'; pl.textContent = 'Name prefix · קידומת שם'; pl.dir = 'auto';
+      const pl = document.createElement('div'); pl.className = 'oa-lab'; pl.textContent = T('prefix'); pl.dir = 'auto';
       const pi = document.createElement('input'); pi.type = 'text'; pi.className = 'oa-name'; pi.style.maxWidth = '140px';
       pi.value = tc.prefix === undefined ? 'DENON' : tc.prefix;
       pi.addEventListener('change', () => setTpl(['prefix'], pi.value.trim()));
@@ -310,17 +1086,17 @@
             f.appendChild(l); f.appendChild(inp);
             return f;
           };
-          panel.appendChild(field('🔊 Volume when selected · עוצמה כשהמצב נבחר (0-98)', c.volume, '–', (inp) => {
+          panel.appendChild(field('🔊 ' + T('modeVol'), c.volume, '–', (inp) => {
             const n = inp.value === '' ? undefined : Math.max(0, Math.min(98, Number(inp.value)));
             if (n !== undefined) inp.value = n;
             setTpl([t.key, m.key, 'volume'], n);
           }, true));
-          panel.appendChild(field('Command (after MS) · פקודה', c.command, m.command || 'status only', (inp) => setTpl([t.key, m.key, 'command'], inp.value.trim() || undefined)));
-          panel.appendChild(field('Status regex · ביטוי סטטוס', c.match, m.match || 'exact command', (inp) => setTpl([t.key, m.key, 'match'], inp.value.trim() || undefined)));
-          const sl = row('Button without status · כפתור בלי סטטוס', typeof c.stateless === 'boolean' ? c.stateless : !!m.stateless, (v) => setTpl([t.key, m.key, 'stateless'], v === !!m.stateless ? undefined : v));
+          panel.appendChild(field(T('cmd'), c.command, m.command || 'status only', (inp) => setTpl([t.key, m.key, 'command'], inp.value.trim() || undefined)));
+          panel.appendChild(field(T('regex'), c.match, m.match || 'exact command', (inp) => setTpl([t.key, m.key, 'match'], inp.value.trim() || undefined)));
+          const sl = row(T('stateless'), typeof c.stateless === 'boolean' ? c.stateless : !!m.stateless, (v) => setTpl([t.key, m.key, 'stateless'], v === !!m.stateless ? undefined : v));
           sl.classList.add('oa-sub2'); panel.appendChild(sl);
           const chev = document.createElement('button'); chev.type = 'button'; chev.className = 'oa-chev'; chev.textContent = '▾';
-          chev.title = 'Settings · הגדרות';
+          chev.title = T('settings');
           chev.addEventListener('click', () => {
             const open = panel.style.display === 'none';
             panel.style.display = open ? '' : 'none';
@@ -361,8 +1137,7 @@
       added.forEach((a) => { if (!rows.some((m) => m.mode === a)) rows.push({ mode: a, covered: false }); });
       const done = r.modes.filter((m) => m.covered && !added.has(m.mode)).length;
       rows.forEach((m) => box.appendChild(row(m.mode, added.has(m.mode), (v) => setExtraMode(m.mode, v), !added.has(m.mode))));
-      hint.innerHTML = 'The receiver tells the plugin each time the sound mode changes (remote, Denon app, Home). Modes that are in no group show here; switch one on to add it. ' + (done ? done + ' already in a group.' : '') + (r.modes.length ? '' : ' Nothing yet - change the sound mode a few times.') +
-        ' · <bdi dir="rtl">המקלט מעדכן את הפלאגין בכל שינוי של מצב הצליל (שלט, אפליקציית Denon, הבית). מצבים שלא נמצאים באף קבוצה מופיעים כאן; הדלק מתג כדי להוסיף. ' + (done ? done + ' כבר בקבוצה.' : '') + (r.modes.length ? '' : ' עדיין אין כלום - שנה את מצב הצליל כמה פעמים.') + '</bdi>';
+      hint.innerHTML = T('mdHint') + ' ' + (done ? T('mdDone', { n: done }) : '') + (r.modes.length ? '' : ' ' + T('mdNone'));
     }
     function row(label, on, onChange, isNew) {
       const r = document.createElement('div'); r.className = 'oa-row';
@@ -399,14 +1174,13 @@
       data.inputs.forEach((i) => inDiv.appendChild(row(i.name, !hiddenIn.has(i.code), (v) => setHidden('inputs', i.code, v), newIn.has(i.code))));
       data.inputs.forEach((i) => swDiv.appendChild(row(i.name, !hiddenSw.has(i.code), (v) => setHidden('switches', i.code, v), newIn.has(i.code))));
       if (data.stations.length) {
-        hint.innerHTML = 'Your HEOS favorites. · <bdi dir="rtl">המועדפים שלך ב-HEOS.</bdi>';
+        hint.innerHTML = T('stFav');
         data.stations.forEach((s) => stDiv.appendChild(row(s.name, !hiddenSt.has(s.name), (v) => setHidden('stations', s.name, v), newSt.has(s.name))));
       } else {
-        hint.innerHTML = data.scanned
-          ? 'No favorites found. Add stations to Favorites in the HEOS app, then press Scan. · <bdi dir="rtl">לא נמצאו מועדפים. הוסף תחנות ל-Favorites באפליקציית HEOS ולחץ סרוק.</bdi>'
-          : 'Press <b>Scan the receiver now</b> to see your stations. · <bdi dir="rtl">לחץ <b>סרוק את המקלט עכשיו</b> כדי לראות את התחנות.</bdi>';
+        hint.innerHTML = data.scanned ? T('stNone') : T('stPress', { x: T('scan') });
       }
     }
+    async function boot() {
     try {
       const cfg = await homebridge.getPluginConfig();
       const c0 = cfg[0] || {};
@@ -422,49 +1196,75 @@
       document.getElementById('oa-list').style.display = '';
       const tbtn = document.getElementById('oa-test-btn');
       const tst = document.getElementById('oa-test-status');
-      tbtn.addEventListener('click', async () => {
-        tbtn.disabled = true; tst.textContent = 'Testing... · בודק...';
+      tbtn.onclick = async () => {
+        tbtn.disabled = true; tst.textContent = T('testing');
         try {
           const cur = (await homebridge.getPluginConfig())[0] || {};
           const r = await homebridge.request('/test', { host: cur.host || '', port: cur.port || 23 });
           if (r.error === 'no-receiver') {
-            tst.textContent = 'No receiver found. Enter its IP in the settings below. · לא נמצא מקלט. הזן את כתובת ה-IP בהגדרות למטה.';
+            tst.textContent = T('noRecv');
           } else {
             const t = r.telnet || {};
             const h = r.heos;
             const lines = [];
-            lines.push((t.ok ? '✔' : '✖') + ' Telnet ' + r.host + (t.ok ? ': power ' + (t.power || '?') + ', volume ' + (t.volume || '?') + ', mode ' + (t.mode || '?') + ', input ' + (t.input || '?') : ': ' + (t.error || 'no answer')));
-            lines.push(h ? '✔ HEOS: ' + (h.model || '?') + (h.version ? ' · firmware ' + h.version : '') + (h.name ? ' · "' + h.name + '"' : '') : '✖ HEOS: ' + (r.heosError || 'no answer') + ' (only needed for stations and model name · נדרש רק לתחנות ולשם הדגם)');
+            lines.push((t.ok ? '✔' : '✖') + ' Telnet ' + r.host + (t.ok ? ': power ' + (t.power || '?') + ', volume ' + (t.volume || '?') + ', mode ' + (t.mode || '?') + ', input ' + (t.input || '?') : ': ' + (t.error || T('noAnswer'))));
+            lines.push(h ? '✔ HEOS: ' + (h.model || '?') + (h.version ? ' · firmware ' + h.version : '') + (h.name ? ' · "' + h.name + '"' : '') : '✖ HEOS: ' + (r.heosError || T('noAnswer')) + ' ' + T('heosOnly'));
             tst.textContent = lines.join('\n'); tst.style.whiteSpace = 'pre-line';
           }
         } catch (e) { tst.textContent = '✖ ' + (e && e.message ? e.message : e); }
         tbtn.disabled = false;
-      });
+      };
       const btn = document.getElementById('oa-scan-btn');
       const status = document.getElementById('oa-scan-status');
-      btn.addEventListener('click', async () => {
+      btn.onclick = async () => {
         btn.disabled = true;
-        status.textContent = 'Scanning... · סורק...';
+        status.textContent = T('scanning');
         try {
           const cur = await homebridge.getPluginConfig();
           const c = cur[0] || {};
           const r = await homebridge.request('/scan', { host: c.host || '', port: c.port || 23 });
           if (r.error === 'no-receiver') {
-            status.textContent = 'No receiver found. Enter its IP in the settings below. · לא נמצא מקלט. הזן את כתובת ה-IP בהגדרות למטה.';
+            status.textContent = T('noRecv');
           } else {
             const hi = new Set(c.hiddenInputs || []);
             const hs = new Set(c.hiddenStations || []);
             const hw = new Set(Array.isArray(c.hiddenSwitchInputs) ? c.hiddenSwitchInputs : (c.hiddenInputs || []));
             render({ inputs: r.inputs, stations: r.stations, scanned: true }, hi, hs, new Set(r.newInputs), new Set(r.newStations), hw);
             const n = r.newInputs.length + r.newStations.length;
-            status.textContent = (r.ok ? ('✔ ' + r.host + ': ' + r.reported + ' inputs, ' + r.stations.length + ' stations, ' + n + ' new · ' + r.reported + ' קלטים, ' + r.stations.length + ' תחנות, ' + n + ' חדשים') : ('✖ ' + (r.errors || []).join('; ')));
+            status.textContent = r.ok ? ('✔ ' + T('scanRes', { host: r.host, inputs: r.reported, stations: r.stations.length, n: n })) : ('✖ ' + (r.errors || []).join('; '));
           }
         } catch (e) {
           status.textContent = '✖ ' + (e && e.message ? e.message : e);
         }
         btn.disabled = false;
-      });
+      };
     } catch (e) { /* the list is optional; the form below still works */ }
+    }
+    // language: saved in the settings, English by default
+    const sel = document.getElementById('oa-lang');
+    OA_LANGS.forEach((l) => { const o = document.createElement('option'); o.value = l[0]; o.textContent = l[1]; sel.appendChild(o); });
+    try {
+      const c00 = ((await homebridge.getPluginConfig())[0]) || {};
+      let saved = c00.uiLanguage;
+      if (!saved) { try { saved = localStorage.getItem('oa-denon-lang'); } catch (e) { /* ignore */ } }
+      if (saved && OA_I18N[saved]) LANG = saved;
+    } catch (e) { /* English */ }
+    sel.value = LANG;
+    sel.onchange = async () => {
+      LANG = sel.value;
+      try { localStorage.setItem('oa-denon-lang', LANG); } catch (e) { /* ignore */ }
+      try {
+        const cfg = await homebridge.getPluginConfig();
+        if (!cfg.length) cfg.push({ platform: 'DenonSoundMode', name: 'Denon Sound Modes' });
+        if (LANG === 'en') delete cfg[0].uiLanguage; else cfg[0].uiLanguage = LANG;
+        await homebridge.updatePluginConfig(cfg);
+        homebridge.hideSchemaForm(); homebridge.showSchemaForm();
+      } catch (e) { /* ignore */ }
+      applyStatic();
+      await boot();
+    };
+    applyStatic();
+    await boot();
   })();
   // the regular settings form, right below
   homebridge.showSchemaForm();

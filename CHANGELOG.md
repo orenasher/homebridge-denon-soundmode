@@ -1,5 +1,15 @@
 # Changelog · מה חדש
 
+## 1.21.0
+
+### What's new
+- 🌐 **Settings screen in your language** – a new language selector at the top of the plugin's settings lets you pick: English (default), Hebrew, Arabic, French, German, Spanish, Portuguese, Russian, Ukrainian, Greek, Georgian, Hindi, Chinese or Japanese. The choice is saved with your settings. Hebrew and Arabic switch to right-to-left. Nothing changes in how the plugin works, and existing setups are untouched.
+- Note: the Homebridge form below the custom section and the "What's new" / community banners stay in English and Hebrew.
+
+### מה חדש
+- 🌐 **מסך ההגדרות בשפה שלך** – בורר שפה חדש בראש מסך ההגדרות של הפלאגין: אנגלית (ברירת מחדל), עברית, ערבית, צרפתית, גרמנית, ספרדית, פורטוגזית, רוסית, אוקראינית, יוונית, גאורגית, הינדי, סינית ויפנית. הבחירה נשמרת עם ההגדרות. עברית וערבית מוצגות מימין לשמאל. פעולת הפלאגין לא משתנה וההגדרות הקיימות לא נפגעות.
+- שימו לב: הטופס של Homebridge מתחת לחלק המותאם, וכן הבאנרים של "מה חדש" והקהילה, נשארים באנגלית ועברית.
+
 ## 1.20.2
 
 ### What's new
