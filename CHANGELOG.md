@@ -1,5 +1,13 @@
 # Changelog · מה חדש
 
+## 1.22.1
+
+### What's new
+- 🏷️ **New display name: "Denon Controls"** – in Homebridge UI the plugin is now called **Denon Controls**, like the other Controls plugins. The npm package name stays the same, so updating is safe and nothing in your setup changes.
+
+### מה חדש
+- 🏷️ **שם תצוגה חדש: "Denon Controls"** – ב-Homebridge UI הפלאגין נקרא עכשיו **Denon Controls**, כמו שאר פלאגיני ה-Controls. שם החבילה ב-npm נשאר זהה, ולכן העדכון בטוח ושום דבר בהגדרות לא משתנה.
+
 ## 1.22.0
 
 ### What's new

@@ -3,7 +3,7 @@
 <p align="center"><img src="Icon.svg" width="96" alt="Denon sound modes"></p>
 
 
-# homebridge-denon-soundmode
+# Denon Controls (homebridge-denon-soundmode)
 
 [![certified-by-homebridge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/@orenasher/homebridge-denon-soundmode.json&style=flat&logo=homebridge&logoColor=white&label=)](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge)
 [![Donate](https://img.shields.io/badge/Donate-PayPal-blue?logo=paypal)](https://paypal.me/orenasher)
